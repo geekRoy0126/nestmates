@@ -61,8 +61,17 @@ Roles are **per household**: one person can be admin of one household and a room
 - (US7.5, added during TDD) The plan uses the **minimum possible** number of transfers. Households have at most 8
   members, so this is computed exactly: n − (the largest number of groups that each settle among themselves).
 
-### US8 — Monthly fairness report (admin)
+### US8 — Monthly fairness report (admin)  ← *Qingyu's HW4 feature*
 - Per member: effort points done, money paid, money owed, for a calendar month.
+- (US8.1) Every member gets exactly one row, in join order, even with nothing that month (all zeros).
+- (US8.2) Effort points = the sum of the weights of that member's chore completions dated in the month (first and
+  last day included). A completion keeps the weight the chore had when it was done.
+- (US8.3) Money paid = the totals of expenses they paid in the month; money owed = their parts of those expenses'
+  splits. Paid − owed equals their balance over the same month's expenses (US6).
+- (US8.4) Across the household, total paid equals total owed.
+- (US8.5) Every number is explained: chore lines add up to the points, expense lines add up to paid and owed.
+- (US8.6) A month that isn't `YYYY-MM`, a date that isn't a real `YYYY-MM-DD`, or a completion or payer who isn't a
+  member is rejected with a clear error.
 
 ## Stretch
 - Receipt/message → draft expense assistant (Claude Agent SDK) that calls the split functions as tools.

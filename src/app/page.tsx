@@ -19,6 +19,11 @@ export default function Home() {
               Bills and settle up
             </Link>
           </li>
+          <li>
+            <Link href="/report" className="font-medium underline underline-offset-4">
+              Monthly fairness report
+            </Link>
+          </li>
         </ul>
       </nav>
     </main>

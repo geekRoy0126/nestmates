@@ -8,7 +8,8 @@ export type DomainErrorCode =
   | "INVALID_SHARES"
   | "EXACT_MISMATCH"
   | "UNBALANCED"
-  | "TOO_MANY_MEMBERS";
+  | "TOO_MANY_MEMBERS"
+  | "INVALID_DATE";
 
 /** Thrown by domain functions for invalid input; the UI maps `code` to a message (CLAUDE.md decision 4). */
 export class DomainError extends Error {
