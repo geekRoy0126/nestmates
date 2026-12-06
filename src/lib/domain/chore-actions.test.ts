@@ -47,4 +47,10 @@ describe("requestSwap", () => {
     expect(result.tasks.find((t) => t.choreId === "bath")?.reason).toMatch(/swap/i);
     expect(tasks.find((t) => t.choreId === "bath")?.memberId).toBe("a"); // input not mutated
   });
+
+  it("AC US4.5: only the target can accept (NOT_SWAP_TARGET)", () => {
+    const swap = requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "dish" });
+    expect(codeOf(() => acceptSwap(tasks, swap, "a"))).toBe("NOT_SWAP_TARGET");
+    expect(codeOf(() => acceptSwap(tasks, swap, "c"))).toBe("NOT_SWAP_TARGET");
+  });
 });
