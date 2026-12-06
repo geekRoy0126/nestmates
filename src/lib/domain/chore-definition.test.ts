@@ -25,4 +25,8 @@ describe("defineChore", () => {
   it.each([0, -1, -5])("AC US2.2: weight %d is rejected", (weight) => {
     expect(codeOf(() => defineChore({ id: "c1", name: "Dishes", weight }))).toBe("INVALID_WEIGHT");
   });
+
+  it.each([6, 100, 1.5, 2.0000001, Number.NaN])("AC US2.3: weight %d is not an integer 1–5 and is rejected", (weight) => {
+    expect(codeOf(() => defineChore({ id: "c1", name: "Dishes", weight }))).toBe("INVALID_WEIGHT");
+  });
 });
