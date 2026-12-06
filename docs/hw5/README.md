@@ -19,9 +19,8 @@ with a real failing assertion before each `test(red)` commit → full gate (test
 slice, test-first, build stays static → browser check through the Playwright MCP server → report with an
 AC → test → commit table.
 
-Why this workflow: in HW4 I did exactly this loop by hand for US5–US7 and it took one long prompt per story plus
-corrections ("that red is a missing import", "don't `git add -A`"). P3 still has US1, US2, US4 and US8 to build, so
-the loop is the most-repeated thing in our project.
+Why this workflow: in HW4 this loop was run once, inside one long session, for US5–US7. P3 still had US1, US2, US4
+and US8 to build, so the loop is the most-repeated thing in our project, and as a skill my partner can run it too.
 
 ## Real tasks the skill ran on
 

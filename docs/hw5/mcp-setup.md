@@ -95,7 +95,7 @@ It also found two **UX problems** that no unit test could catch, because both ar
 2. Ticking Week 1 silently reshuffles Weeks 2–4. Correct by US3's "cumulative points" rule, surprising in the UI.
    → a one-line note under the toggles.
 
-Both went into the backlog for the next sprint.
+Both are candidates for the next sprint; no code was changed in this run.
 
 ### 2. Browser check inside the `/tdd-story` skill (v2)
 

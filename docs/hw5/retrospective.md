@@ -1,13 +1,11 @@
 # HW5 Retrospective — a `/tdd-story` skill and a Playwright MCP server for Nestmates
 
-Ruoyu Wang · CS6983 · P3 Nestmates (with Qingyu Cheng)
-
 ## 1. How did the custom skill change my workflow? What became easier?
 
-Before HW5, building a Nestmates user story meant re-explaining the same process every time. In HW4 I wrote a long
-prompt for US5, then corrected Claude mid-way ("that red is just a missing import", "stage only the test file",
-"quote the AC id"), then did it all again for US6 and US7. The rules were in CLAUDE.md, but CLAUDE.md says *what*
-good code looks like, not *in what order* to work, and order is exactly what TDD depends on. `/tdd-story` packages
+Before HW5, the way we build a Nestmates user story lived in one conversation. In HW4 the TDD loop for US5–US7
+was driven by the assignment text and a long session; nothing of it was reusable by my partner or by a fresh
+session except the rules in CLAUDE.md. And CLAUDE.md says *what* good code looks like, not *in what order* to work,
+which is exactly what TDD depends on. `/tdd-story` packages
 that order: pre-flight, ACs, plan commit, one red-green-refactor cycle per AC, gate, UI slice, browser check, report.
 
 What became easier:
@@ -29,7 +27,7 @@ What I learned about writing skills: **the first version fails on the letter, no
 fails", and the model did, on an import error. v1 said "commit", and it did, in the same command as the test run.
 Every v2 change turns an intention into something checkable ("a failure on an assertion, not a missing import";
 "read the result, then decide; never chain a run and a commit"). Running the skill on a real story and reading the
-log line by line was the only way to find these. My own review of the commits had passed run 1 as fine. Iteration
+log line by line was the only way to find these. Run 1's final report and its green checks looked fine; only the log showed the problems. Iteration
 also didn't stop at v2: v2's own run surfaced two more bugs (it probed the server with `curl`, which we deny, and the
 skill named the wrong screenshot folder), fixed as v2.1 and v2.2. Each was found because the model reported a
 skipped step honestly instead of faking it, which the skill explicitly asks for.
@@ -53,7 +51,7 @@ names, the same names our Testing Library tests query. That turned three things 
 2. **Finding problems unit tests can't express.** It noticed that after marking Alex away the "Effort points after
    4 weeks" line still reads 11 / 11 / 10. That is mathematically right, because the rotation rebalances later
    weeks. But to a roommate the toggle looks broken. It also noticed that ticking Week 1 silently reshuffles Weeks
-   2–4. Both are UX bugs in *what a person sees*, and both are now in our backlog.
+   2–4. Both are UX problems in *what a person sees*, and both are worth fixing next sprint.
 3. **Closing the loop inside the skill.** Step 5 of `/tdd-story` ends a story with a real browser check, so "done"
    means a roommate can do it on the page, not only that the tests pass.
 
