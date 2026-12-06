@@ -19,9 +19,14 @@ export function requestSwap(
   tasks: readonly ChoreTask[],
   input: { requesterId: string; choreId: string; targetChoreId: string },
 ): SwapRequest {
-  void tasks;
-  void input;
-  throw new Error("not implemented");
+  const target = tasks.find((t) => t.choreId === input.targetChoreId);
+  return {
+    requesterId: input.requesterId,
+    choreId: input.choreId,
+    targetId: target?.memberId ?? "",
+    targetChoreId: input.targetChoreId,
+    status: "pending",
+  };
 }
 
 export function markDone(tasks: readonly ChoreTask[], choreId: string, actorId: string): ChoreTask[] {
