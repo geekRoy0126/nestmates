@@ -1,4 +1,5 @@
 import type { Assignment } from "./chores";
+import { DomainError } from "./errors";
 
 export type ChoreTask = Assignment & { done: boolean };
 
@@ -7,5 +8,9 @@ export function toTasks(assignments: readonly Assignment[]): ChoreTask[] {
 }
 
 export function markDone(tasks: readonly ChoreTask[], choreId: string, actorId: string): ChoreTask[] {
-  return tasks.map((t) => (t.choreId === choreId && t.memberId === actorId ? { ...t, done: true } : t));
+  const task = tasks.find((t) => t.choreId === choreId);
+  if (task?.memberId !== actorId) {
+    throw new DomainError("NOT_ASSIGNEE", `Member ${actorId} is not assigned chore ${choreId}.`);
+  }
+  return tasks.map((t) => (t === task ? { ...t, done: true } : t));
 }
