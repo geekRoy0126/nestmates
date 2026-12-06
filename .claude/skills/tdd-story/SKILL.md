@@ -78,8 +78,9 @@ If coverage fails, add the missing test as a new red/green cycle; never lower a 
   `.claude/settings.json` denies. If navigation fails, the dev server is not running: say so in the report, don't
   start it yourself (it would outlive the session). Otherwise: `browser_snapshot`, do the story's main action as a
   user would (click by accessible name), confirm the visible result, `browser_console_messages` (errors must be 0),
-  `browser_take_screenshot` with `filename: "<usn>-<slug>.png"`. The server saves it under `.playwright-mcp/`
-  (git-ignored); tell the user the path. If the MCP server is not connected, say so — don't fake it.
+  `browser_take_screenshot` with `filename: "docs/plans/<usn>-<slug>.png"` (a relative filename is resolved from the
+  repo root, not from `.playwright-mcp/`), then commit it: `docs: browser check for <USn>`. If the MCP server is not
+  connected, say so — don't fake it.
 
 ## 6. Report
 
