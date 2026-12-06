@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markDone, toTasks } from "./chore-actions";
+import { markDone, requestSwap, toTasks } from "./chore-actions";
 import { DomainError } from "./errors";
 
 function codeOf(fn: () => unknown): string | undefined {
@@ -27,5 +27,14 @@ describe("markDone", () => {
 
   it("AC US4.2: marking someone else's chore done is rejected (NOT_ASSIGNEE)", () => {
     expect(codeOf(() => markDone(tasks, "bath", "b"))).toBe("NOT_ASSIGNEE");
+  });
+});
+
+describe("requestSwap", () => {
+  it("AC US4.3: a swap request is pending and changes no assignment", () => {
+    const before = JSON.stringify(tasks);
+    const swap = requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "dish" });
+    expect(swap).toEqual({ requesterId: "a", choreId: "bath", targetId: "b", targetChoreId: "dish", status: "pending" });
+    expect(JSON.stringify(tasks)).toBe(before);
   });
 });

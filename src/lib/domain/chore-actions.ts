@@ -7,6 +7,23 @@ export function toTasks(assignments: readonly Assignment[]): ChoreTask[] {
   return assignments.map((a) => ({ ...a, done: false }));
 }
 
+export type SwapRequest = {
+  requesterId: string;
+  choreId: string;
+  targetId: string;
+  targetChoreId: string;
+  status: "pending" | "accepted";
+};
+
+export function requestSwap(
+  tasks: readonly ChoreTask[],
+  input: { requesterId: string; choreId: string; targetChoreId: string },
+): SwapRequest {
+  void tasks;
+  void input;
+  throw new Error("not implemented");
+}
+
 export function markDone(tasks: readonly ChoreTask[], choreId: string, actorId: string): ChoreTask[] {
   const task = tasks.find((t) => t.choreId === choreId);
   if (task?.memberId !== actorId) {
