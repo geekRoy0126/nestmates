@@ -23,7 +23,34 @@ letter of v1 and missed its point. Each v2 change is a fix for one of them.
 What v1 already did well and v2 keeps: one AC per cycle, `AC USn.k` test names, plan committed before code, the
 refactor that moved the weight rule into one place (reuse is now an explicit instruction in step 2).
 
-## v2 test
+## v2 result on US4 "Mark done / request swap"
 
-v2 was run on a second real task, **US4 "Mark done / request swap"** — see
-[docs/hw5/README.md](../../../docs/hw5/README.md) for the log and the comparison.
+Log: [docs/hw5/logs/run2-v2-US4.md](../../../docs/hw5/logs/run2-v2-US4.md), commits `8723d91..c4cbb39`.
+Each v1 problem, checked again in the v2 log:
+
+| # | v1 problem | v2 on US4 |
+| --- | --- | --- |
+| 1 | red = missing import | First red was `Error: not implemented` from the stub; later reds were `AssertionError: expected undefined to be 'NOT_ASSIGNEE'`. Model wrote "Red for the right reason" before committing. |
+| 2 | test run chained with red commit | Every red commit came in the call *after* the failing run. One slip: the `chore:` lint-cleanup commit `5f33363` was chained after a property-test run with `;` (not a red commit, but the rule says never). |
+| 3 | `git add -A src` | 0 uses; every `git add` names files. Untracked `docs/hw5/` and `scripts/…` were left alone and reported. |
+| 4 | unflagged invented ACs | 5 PRD ACs + 4 tagged `(assumed)` (US4.6–4.9) in plan, test names, commit subjects and report. |
+| 5 | blocked heredoc/python writes | 0; Write/Edit only. |
+| 6 | domain only, no coverage/build | Coverage 100 % lines, build `○ (Static)` for all routes, UI slice "Mark done" built test-first (`471b589` red → `c4cbb39` green). Property tests that already held were committed as `test: … already holds` (`2372cfc`). |
+| 7 | no AC→test→commit trace | Plan has the AC table; report gives the green commit per AC. |
+
+New problem found by v2's own run: **the browser check was skipped**. v2 said "if localhost responds", so the model
+probed with `curl`, which `.claude/settings.json` denies, and then (correctly) reported the check as not done
+instead of faking it.
+
+## v2.1 — probe with the browser, not curl (`b956d61`)
+
+Step 5 now tells the model to probe with `mcp__playwright__browser_navigate` and lists the exact sequence (snapshot →
+click by accessible name → console errors = 0 → screenshot). Re-run of step 5 on US4:
+[run3-v2.1-US4-browser.md](../../../docs/hw5/logs/run3-v2.1-US4-browser.md) — pass in 8 tool calls / 15 s: "Mark
+Clean bathroom done" → row shows **Done**, button disabled, 0 console errors.
+
+## v2.2 — screenshot path (`3737205`)
+
+The same run reported that the skill was wrong about where screenshots go: a relative `filename` is resolved from the
+repo root, not `.playwright-mcp/`, so the PNG landed untracked in the root. Step 5 now saves it as
+`docs/plans/<usn>-<slug>.png` and commits it.
