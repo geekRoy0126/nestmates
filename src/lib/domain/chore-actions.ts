@@ -19,11 +19,18 @@ export function requestSwap(
   tasks: readonly ChoreTask[],
   input: { requesterId: string; choreId: string; targetChoreId: string },
 ): SwapRequest {
+  const mine = tasks.find((t) => t.choreId === input.choreId);
+  if (mine?.memberId !== input.requesterId) {
+    throw new DomainError("NOT_ASSIGNEE", `Member ${input.requesterId} is not assigned chore ${input.choreId}.`);
+  }
   const target = tasks.find((t) => t.choreId === input.targetChoreId);
+  if (!target?.memberId || target.memberId === input.requesterId) {
+    throw new DomainError("NOT_ASSIGNEE", `Chore ${input.targetChoreId} does not belong to another member.`);
+  }
   return {
     requesterId: input.requesterId,
     choreId: input.choreId,
-    targetId: target?.memberId ?? "",
+    targetId: target.memberId,
     targetChoreId: input.targetChoreId,
     status: "pending",
   };
