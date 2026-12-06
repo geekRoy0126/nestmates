@@ -25,6 +25,12 @@ describe("markDone", () => {
     expect(tasks[0]?.done).toBe(false); // input not mutated
   });
 
+  it("AC US4.9 (assumed): an unknown chore id is rejected (UNKNOWN_CHORE)", () => {
+    expect(codeOf(() => markDone(tasks, "nope", "a"))).toBe("UNKNOWN_CHORE");
+    expect(codeOf(() => requestSwap(tasks, { requesterId: "a", choreId: "nope", targetChoreId: "dish" }))).toBe("UNKNOWN_CHORE");
+    expect(codeOf(() => requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "nope" }))).toBe("UNKNOWN_CHORE");
+  });
+
   it("AC US4.2: marking someone else's chore done is rejected (NOT_ASSIGNEE)", () => {
     expect(codeOf(() => markDone(tasks, "bath", "b"))).toBe("NOT_ASSIGNEE");
   });
