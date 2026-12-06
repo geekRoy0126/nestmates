@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { markDone } from "@/lib/domain/chore-actions";
 import { scheduleWeeks } from "@/lib/domain/chores";
 import type { Chore, Member } from "@/lib/domain/types";
 
@@ -13,12 +14,23 @@ type Props = {
 
 export function ChoreSchedule({ members, chores, weeks }: Props) {
   const [awayByWeek, setAwayByWeek] = useState<string[][]>(() => Array.from({ length: weeks }, () => []));
+  const [done, setDone] = useState<ReadonlySet<string>>(() => new Set());
   const schedule = useMemo(() => scheduleWeeks({ members, chores, awayByWeek }), [members, chores, awayByWeek]);
 
   const nameOf = new Map(members.map((m) => [m.id, m.name]));
   const choreOf = new Map(chores.map((c) => [c.id, c]));
 
+  function complete(week: number, choreId: string, memberId: string) {
+    // The domain function enforces "only the assignee marks it done"; there is no auth yet, so the
+    // acting member is the assignee shown on the row.
+    const tasks = schedule.weeks[week].map((a) => ({ ...a, done: done.has(`${week}:${a.choreId}`) }));
+    markDone(tasks, choreId, memberId);
+    setDone((prev) => new Set(prev).add(`${week}:${choreId}`));
+  }
+
   function toggleAway(week: number, memberId: string) {
+    // Changing who is away reshuffles that week, so earlier "done" marks no longer describe it.
+    setDone((prev) => new Set([...prev].filter((key) => !key.startsWith(`${week}:`))));
     setAwayByWeek((prev) =>
       prev.map((away, i) =>
         i !== week ? away : away.includes(memberId) ? away.filter((id) => id !== memberId) : [...away, memberId],
@@ -53,6 +65,20 @@ export function ChoreSchedule({ members, chores, weeks }: Props) {
                   <span>
                     {choreOf.get(a.choreId)?.name}{" "}
                     <span className="text-zinc-500">({choreOf.get(a.choreId)?.weight} pt)</span>
+                    {a.memberId && done.has(`${week}:${a.choreId}`) && (
+                      <span className="ml-2 text-emerald-700">Done</span>
+                    )}
+                    {a.memberId && (
+                      <button
+                        type="button"
+                        className="ml-2 rounded border border-zinc-300 px-1.5 text-xs disabled:opacity-50"
+                        aria-label={`Mark ${choreOf.get(a.choreId)?.name} done`}
+                        disabled={done.has(`${week}:${a.choreId}`)}
+                        onClick={() => complete(week, a.choreId, a.memberId!)}
+                      >
+                        Mark done
+                      </button>
+                    )}
                   </span>
                   {a.memberId ? (
                     <span className="font-medium">{nameOf.get(a.memberId)}</span>
