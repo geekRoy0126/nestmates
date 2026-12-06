@@ -7,6 +7,12 @@ export function toTasks(assignments: readonly Assignment[]): ChoreTask[] {
   return assignments.map((a) => ({ ...a, done: false }));
 }
 
+function findTask(tasks: readonly ChoreTask[], choreId: string): ChoreTask {
+  const task = tasks.find((t) => t.choreId === choreId);
+  if (!task) throw new DomainError("UNKNOWN_CHORE", `Chore ${choreId} is not in this week's schedule.`);
+  return task;
+}
+
 export type SwapRequest = {
   requesterId: string;
   choreId: string;
@@ -19,12 +25,12 @@ export function requestSwap(
   tasks: readonly ChoreTask[],
   input: { requesterId: string; choreId: string; targetChoreId: string },
 ): SwapRequest {
-  const mine = tasks.find((t) => t.choreId === input.choreId);
-  if (mine?.memberId !== input.requesterId) {
+  const mine = findTask(tasks, input.choreId);
+  if (mine.memberId !== input.requesterId) {
     throw new DomainError("NOT_ASSIGNEE", `Member ${input.requesterId} is not assigned chore ${input.choreId}.`);
   }
-  const target = tasks.find((t) => t.choreId === input.targetChoreId);
-  if (!target?.memberId || target.memberId === input.requesterId) {
+  const target = findTask(tasks, input.targetChoreId);
+  if (!target.memberId || target.memberId === input.requesterId) {
     throw new DomainError("NOT_ASSIGNEE", `Chore ${input.targetChoreId} does not belong to another member.`);
   }
   if (mine.done || target.done) {
@@ -63,8 +69,8 @@ export function acceptSwap(
 }
 
 export function markDone(tasks: readonly ChoreTask[], choreId: string, actorId: string): ChoreTask[] {
-  const task = tasks.find((t) => t.choreId === choreId);
-  if (task?.memberId !== actorId) {
+  const task = findTask(tasks, choreId);
+  if (task.memberId !== actorId) {
     throw new DomainError("NOT_ASSIGNEE", `Member ${actorId} is not assigned chore ${choreId}.`);
   }
   return tasks.map((t) => (t === task ? { ...t, done: true } : t));
