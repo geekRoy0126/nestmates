@@ -29,4 +29,18 @@ describe("defineChore", () => {
   it.each([6, 100, 1.5, 2.0000001, Number.NaN])("AC US2.3: weight %d is not an integer 1–5 and is rejected", (weight) => {
     expect(codeOf(() => defineChore({ id: "c1", name: "Dishes", weight }))).toBe("INVALID_WEIGHT");
   });
+
+  it.each(["", "   "])("AC US2.4: blank name %j is rejected", (name) => {
+    expect(codeOf(() => defineChore({ id: "c1", name, weight: 2 }))).toBe("INVALID_NAME");
+  });
+
+  it("AC US2.4: a non-weekly frequency is rejected", () => {
+    expect(codeOf(() => defineChore({ id: "c1", name: "Dishes", weight: 2, frequency: "daily" }))).toBe(
+      "INVALID_FREQUENCY",
+    );
+  });
+
+  it("AC US2.4: the name is trimmed and an explicit weekly frequency is accepted", () => {
+    expect(defineChore({ id: "c1", name: "  Dishes ", weight: 2, frequency: "weekly" }).name).toBe("Dishes");
+  });
 });
