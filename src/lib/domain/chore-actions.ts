@@ -29,6 +29,17 @@ export function requestSwap(
   };
 }
 
+export function acceptSwap(
+  tasks: readonly ChoreTask[],
+  swap: SwapRequest,
+  actorId: string,
+): { tasks: ChoreTask[]; swap: SwapRequest } {
+  void tasks;
+  void swap;
+  void actorId;
+  throw new Error("not implemented");
+}
+
 export function markDone(tasks: readonly ChoreTask[], choreId: string, actorId: string): ChoreTask[] {
   const task = tasks.find((t) => t.choreId === choreId);
   if (task?.memberId !== actorId) {

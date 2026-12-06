@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { markDone, requestSwap, toTasks } from "./chore-actions";
+import { acceptSwap, markDone, requestSwap, toTasks } from "./chore-actions";
 import { DomainError } from "./errors";
 
 function codeOf(fn: () => unknown): string | undefined {
@@ -36,5 +36,15 @@ describe("requestSwap", () => {
     const swap = requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "dish" });
     expect(swap).toEqual({ requesterId: "a", choreId: "bath", targetId: "b", targetChoreId: "dish", status: "pending" });
     expect(JSON.stringify(tasks)).toBe(before);
+  });
+
+  it("AC US4.4: the other member accepting exchanges the two assignees", () => {
+    const swap = requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "dish" });
+    const result = acceptSwap(tasks, swap, "b");
+    expect(result.swap.status).toBe("accepted");
+    expect(result.tasks.find((t) => t.choreId === "bath")?.memberId).toBe("b");
+    expect(result.tasks.find((t) => t.choreId === "dish")?.memberId).toBe("a");
+    expect(result.tasks.find((t) => t.choreId === "bath")?.reason).toMatch(/swap/i);
+    expect(tasks.find((t) => t.choreId === "bath")?.memberId).toBe("a"); // input not mutated
   });
 });
