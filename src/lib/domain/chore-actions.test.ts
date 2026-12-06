@@ -59,6 +59,13 @@ describe("requestSwap", () => {
     expect(codeOf(() => requestSwap(own, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe("NOT_ASSIGNEE");
   });
 
+  it("AC US4.7 (assumed): a done chore cannot be swapped (ALREADY_DONE)", () => {
+    const doneMine = markDone(tasks, "bath", "a");
+    expect(codeOf(() => requestSwap(doneMine, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe("ALREADY_DONE");
+    const doneTheirs = markDone(tasks, "dish", "b");
+    expect(codeOf(() => requestSwap(doneTheirs, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe("ALREADY_DONE");
+  });
+
   it("AC US4.5: only the target can accept (NOT_SWAP_TARGET)", () => {
     const swap = requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "dish" });
     expect(codeOf(() => acceptSwap(tasks, swap, "a"))).toBe("NOT_SWAP_TARGET");
