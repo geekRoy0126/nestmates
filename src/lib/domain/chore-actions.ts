@@ -34,10 +34,17 @@ export function acceptSwap(
   swap: SwapRequest,
   actorId: string,
 ): { tasks: ChoreTask[]; swap: SwapRequest } {
-  void tasks;
-  void swap;
   void actorId;
-  throw new Error("not implemented");
+  const swapped = tasks.map((t) => {
+    if (t.choreId === swap.choreId) {
+      return { ...t, memberId: swap.targetId, reason: `swapped: ${swap.requesterId} asked, ${swap.targetId} accepted` };
+    }
+    if (t.choreId === swap.targetChoreId) {
+      return { ...t, memberId: swap.requesterId, reason: `swapped: ${swap.requesterId} asked, ${swap.targetId} accepted` };
+    }
+    return t;
+  });
+  return { tasks: swapped, swap: { ...swap, status: "accepted" } };
 }
 
 export function markDone(tasks: readonly ChoreTask[], choreId: string, actorId: string): ChoreTask[] {
