@@ -34,7 +34,9 @@ export function acceptSwap(
   swap: SwapRequest,
   actorId: string,
 ): { tasks: ChoreTask[]; swap: SwapRequest } {
-  void actorId;
+  if (actorId !== swap.targetId) {
+    throw new DomainError("NOT_SWAP_TARGET", `Only ${swap.targetId} can accept this swap.`);
+  }
   const swapped = tasks.map((t) => {
     if (t.choreId === swap.choreId) {
       return { ...t, memberId: swap.targetId, reason: `swapped: ${swap.requesterId} asked, ${swap.targetId} accepted` };
