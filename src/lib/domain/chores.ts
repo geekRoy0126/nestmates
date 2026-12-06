@@ -1,3 +1,4 @@
+import { assertValidWeight } from "./chore-definition";
 import { DomainError } from "./errors";
 import type { Chore, Member, Points } from "./types";
 
@@ -21,9 +22,6 @@ export type WeekResult = {
   points: Points;
 };
 
-export const MIN_WEIGHT = 1;
-export const MAX_WEIGHT = 5;
-
 function validate({ members, chores, away = [] }: WeekInput): void {
   if (members.length === 0) {
     throw new DomainError("NO_MEMBERS", "A household needs at least one member.");
@@ -36,14 +34,7 @@ function validate({ members, chores, away = [] }: WeekInput): void {
   for (const id of away) {
     if (!ids.has(id)) throw new DomainError("UNKNOWN_MEMBER", `Away member ${id} is not in the household.`);
   }
-  for (const c of chores) {
-    if (!Number.isInteger(c.weight) || c.weight < MIN_WEIGHT || c.weight > MAX_WEIGHT) {
-      throw new DomainError(
-        "INVALID_WEIGHT",
-        `Chore "${c.name}" has weight ${c.weight}; weights are whole numbers ${MIN_WEIGHT}–${MAX_WEIGHT}.`,
-      );
-    }
-  }
+  for (const c of chores) assertValidWeight(c);
 }
 
 /**
