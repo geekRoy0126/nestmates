@@ -21,8 +21,8 @@ export type WeekResult = {
   points: Points;
 };
 
-const MIN_WEIGHT = 1;
-const MAX_WEIGHT = 5;
+export const MIN_WEIGHT = 1;
+export const MAX_WEIGHT = 5;
 
 function validate({ members, chores, away = [] }: WeekInput): void {
   if (members.length === 0) {
