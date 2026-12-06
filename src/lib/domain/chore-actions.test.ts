@@ -66,6 +66,12 @@ describe("requestSwap", () => {
     expect(codeOf(() => requestSwap(doneTheirs, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe("ALREADY_DONE");
   });
 
+  it("AC US4.8 (assumed): a swap can be accepted only once (SWAP_NOT_PENDING)", () => {
+    const swap = requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "dish" });
+    const first = acceptSwap(tasks, swap, "b");
+    expect(codeOf(() => acceptSwap(first.tasks, first.swap, "b"))).toBe("SWAP_NOT_PENDING");
+  });
+
   it("AC US4.5: only the target can accept (NOT_SWAP_TARGET)", () => {
     const swap = requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "dish" });
     expect(codeOf(() => acceptSwap(tasks, swap, "a"))).toBe("NOT_SWAP_TARGET");
