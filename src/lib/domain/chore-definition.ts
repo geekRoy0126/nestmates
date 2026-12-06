@@ -12,7 +12,12 @@ export type ChoreInput = {
   frequency?: string;
 };
 
-export function defineChore({ id, name, weight }: ChoreInput): ChoreDefinition {
+export function defineChore({ id, name: rawName, weight, frequency = "weekly" }: ChoreInput): ChoreDefinition {
+  const name = rawName.trim();
+  if (name === "") throw new DomainError("INVALID_NAME", "A chore needs a name.");
+  if (frequency !== "weekly") {
+    throw new DomainError("INVALID_FREQUENCY", `Frequency "${frequency}" is not supported; chores are weekly.`);
+  }
   if (!Number.isInteger(weight) || weight < MIN_WEIGHT || weight > MAX_WEIGHT) {
     throw new DomainError(
       "INVALID_WEIGHT",
