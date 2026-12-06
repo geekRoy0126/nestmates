@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { defineChore } from "./chore-definition";
+import { DomainError } from "./errors";
+
+function codeOf(fn: () => unknown): string | undefined {
+  try {
+    fn();
+  } catch (e) {
+    if (e instanceof DomainError) return e.code;
+    throw e;
+  }
+  return undefined;
+}
 
 describe("defineChore", () => {
   it("AC US2.1: a chore has a name, an integer weight 1–5 and a weekly frequency", () => {
@@ -9,5 +20,9 @@ describe("defineChore", () => {
       weight: 5,
       frequency: "weekly",
     });
+  });
+
+  it.each([0, -1, -5])("AC US2.2: weight %d is rejected", (weight) => {
+    expect(codeOf(() => defineChore({ id: "c1", name: "Dishes", weight }))).toBe("INVALID_WEIGHT");
   });
 });
