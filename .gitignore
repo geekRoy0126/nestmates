@@ -42,3 +42,6 @@ next-env.d.ts
 
 # claude code (personal overrides stay local)
 .claude/settings.local.json
+
+# playwright mcp output (screenshots/snapshots; curated copies live in docs/hw5)
+/.playwright-mcp/
