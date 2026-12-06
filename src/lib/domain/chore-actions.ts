@@ -7,8 +7,5 @@ export function toTasks(assignments: readonly Assignment[]): ChoreTask[] {
 }
 
 export function markDone(tasks: readonly ChoreTask[], choreId: string, actorId: string): ChoreTask[] {
-  void tasks;
-  void choreId;
-  void actorId;
-  throw new Error("not implemented");
+  return tasks.map((t) => (t.choreId === choreId && t.memberId === actorId ? { ...t, done: true } : t));
 }
