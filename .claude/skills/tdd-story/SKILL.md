@@ -73,10 +73,13 @@ If coverage fails, add the missing test as a new red/green cycle; never lower a 
   under `src/app/` stays static (see CLAUDE.md "Do"). Link it from `src/app/page.tsx` if it is a new page.
 - Test-first with Testing Library: query by role/label, one behaviour per test, same red → green commits.
 - `npm run build` must list the route as `○ (Static)`.
-- **Browser check (if the `playwright` MCP server is connected and `http://localhost:3000` responds):** open the
-  page, do the story's main action as a user would, take a screenshot into `docs/plans/<usn>-<slug>.png`, read the
-  console for errors. Commit the screenshot with the plan in a `docs:` commit. If the server is not connected, say
-  so in the report — don't fake it.
+- **Browser check (if the `playwright` MCP server is connected):** probe the app with
+  `mcp__playwright__browser_navigate` to `http://localhost:3000/<route>` itself — **not** `curl`/`wget`, which
+  `.claude/settings.json` denies. If navigation fails, the dev server is not running: say so in the report, don't
+  start it yourself (it would outlive the session). Otherwise: `browser_snapshot`, do the story's main action as a
+  user would (click by accessible name), confirm the visible result, `browser_console_messages` (errors must be 0),
+  `browser_take_screenshot` with `filename: "<usn>-<slug>.png"`. The server saves it under `.playwright-mcp/`
+  (git-ignored); tell the user the path. If the MCP server is not connected, say so — don't fake it.
 
 ## 6. Report
 
