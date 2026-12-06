@@ -27,6 +27,9 @@ export function requestSwap(
   if (!target?.memberId || target.memberId === input.requesterId) {
     throw new DomainError("NOT_ASSIGNEE", `Chore ${input.targetChoreId} does not belong to another member.`);
   }
+  if (mine.done || target.done) {
+    throw new DomainError("ALREADY_DONE", "A chore that is already done cannot be swapped.");
+  }
   return {
     requesterId: input.requesterId,
     choreId: input.choreId,
