@@ -44,6 +44,9 @@ export function acceptSwap(
   swap: SwapRequest,
   actorId: string,
 ): { tasks: ChoreTask[]; swap: SwapRequest } {
+  if (swap.status !== "pending") {
+    throw new DomainError("SWAP_NOT_PENDING", "This swap has already been accepted.");
+  }
   if (actorId !== swap.targetId) {
     throw new DomainError("NOT_SWAP_TARGET", `Only ${swap.targetId} can accept this swap.`);
   }
