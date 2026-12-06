@@ -48,6 +48,17 @@ describe("requestSwap", () => {
     expect(tasks.find((t) => t.choreId === "bath")?.memberId).toBe("a"); // input not mutated
   });
 
+  it("AC US4.6 (assumed): a swap request must offer your own chore and ask for another member's (NOT_ASSIGNEE)", () => {
+    // offering a chore that is not yours
+    expect(codeOf(() => requestSwap(tasks, { requesterId: "a", choreId: "dish", targetChoreId: "bath" }))).toBe("NOT_ASSIGNEE");
+    // asking for your own chore
+    const own = toTasks([
+      { choreId: "bath", memberId: "a", reason: "" },
+      { choreId: "dish", memberId: "a", reason: "" },
+    ]);
+    expect(codeOf(() => requestSwap(own, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe("NOT_ASSIGNEE");
+  });
+
   it("AC US4.5: only the target can accept (NOT_SWAP_TARGET)", () => {
     const swap = requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "dish" });
     expect(codeOf(() => acceptSwap(tasks, swap, "a"))).toBe("NOT_SWAP_TARGET");
