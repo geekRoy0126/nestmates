@@ -17,7 +17,7 @@ export function createHousehold(rawName: string, creatorId: string): Household {
   return { name, members: [{ userId: creatorId, role: "admin" }] };
 }
 
+/** US1: whoever opens the invite link joins as a roommate, last in join order. */
 export function joinHousehold(household: Household, userId: string): Household {
-  void userId;
-  return household;
+  return { ...household, members: [...household.members, { userId, role: "roommate" }] };
 }
