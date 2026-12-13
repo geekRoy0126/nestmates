@@ -54,3 +54,18 @@ Clean bathroom done" → row shows **Done**, button disabled, 0 console errors.
 The same run reported that the skill was wrong about where screenshots go: a relative `filename` is resolved from the
 repo root, not `.playwright-mcp/`, so the PNG landed untracked in the root. Step 5 now saves it as
 `docs/plans/<usn>-<slug>.png` and commits it.
+
+## v2.3 — persistence slice, E2E scoping, commit-guard etiquette (P3)
+
+Found while building US1 (household membership), US8 (fairness report) and the Prisma service layer in P3, following
+this skill's order of work (plan commit → one red/green pair per AC → property test → gate). Evidence is in the git
+history: `docs: plan US1 … US8` → `test(red)`/`feat(green)` pairs for US1.1–US1.8 and US8.1–US8.7, then
+`test(red): households service …` → `feat(green): households service …` for the integration layer.
+
+| What happened | Why it matters | v2.3 change |
+| --- | --- | --- |
+| v2 stopped at a client component over seed data. With Prisma wired, a story wasn't usable until a service stored it, and the service tests needed a real DB. | "Done" moved: a roommate can only use a story once it persists. | New step **4b Persistence slice**: service red-first against `DATABASE_URL_TEST`, one authorization test per function, migrate + `prisma generate`, server action with Zod. |
+| v2 said "the page stays static". Authenticated pages read the session, which Cache Components only allows inside `<Suspense>`. | The rule had become wrong, not just incomplete. | Step 5: session reads inside `<Suspense>`; build must show ○ or ◐. |
+| The first E2E failed with "strict mode violation: getByLabel('Email') resolved to 2 elements" after a client navigation. | Next.js 16 keeps the previous route mounted but hidden; label queries see both. | Step 5: scope Playwright queries to the visible form/region. |
+| The new `tdd-commit-guard` hook blocked a one-line "stage the test and make the red commit" command, because the hook runs before the command, when nothing is staged yet. | That's the hook working as designed: stage, look, then commit. | Hard rule: stage in one command, commit in the next; read the hook's output when it blocks. |
+| `prisma migrate dev` in Prisma 7 did not regenerate the client; the next test run failed with `PrismaClientValidationError` on the new column. | Looked like a code bug, was a stale client. | Step 4b: run `npx prisma generate` after a migration. |
