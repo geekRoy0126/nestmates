@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  createHousehold,
-  householdReadiness,
-  joinHousehold,
-  removeMember,
-  requireRole,
-} from "./household";
+import { createHousehold, householdReadiness, joinHousehold, removeMember, requireRole } from "./household";
 
 describe("createHousehold", () => {
   it("AC US1.1: the creator is the first member and the admin", () => {
