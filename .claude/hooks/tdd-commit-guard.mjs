@@ -7,13 +7,18 @@ import { spawnSync } from "node:child_process";
 import { block, projectDir, readInput } from "./lib.mjs";
 
 const command = readInput().tool_input?.command ?? "";
-if (!/\bgit\s+commit\b/.test(command)) process.exit(0);
+const commitAt = command.search(/\bgit\s+commit\b/);
+if (commitAt < 0) process.exit(0);
 
-const label = /(test\(red\)|feat\(green\)|fix\(green\))/.exec(command)?.[1];
+// Only the commit message's subject decides — not other text in the same command (v1 matched a heredoc that
+// merely mentioned "test(red)" and blocked a docs commit).
+const message = /\s-m\s+(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+))/.exec(command.slice(commitAt));
+const subject = (message?.[1] ?? message?.[2] ?? message?.[3] ?? "").split("\n")[0].trim();
+const label = /^(test\(red\)|feat\(green\)|fix\(green\))/.exec(subject)?.[1];
 if (!label) process.exit(0);
 
-// The commit message decides, so the run must happen before the commit: chaining `vitest && git commit` is fine,
-// but a red commit chained *after* a run with `;` is exactly what the guard is for.
+// The hook runs before the whole Bash command, so files must already be staged: `git add x && git commit` in one
+// command is blocked on purpose (stage, look, then commit).
 const staged = spawnSync("git", ["diff", "--cached", "--name-only", "--diff-filter=AM"], {
   cwd: projectDir(),
   encoding: "utf8",
