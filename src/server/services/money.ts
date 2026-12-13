@@ -8,7 +8,7 @@ import { expenseInputSchema, splitRuleSchema, type ExpenseInput } from "@/lib/va
 import type { Db } from "../db";
 import { loadAs } from "./households";
 
-export type ExpenseView = Expense & { date: string; createdById: string };
+export type ExpenseView = Expense & { date: string; createdById: string; isPayment: boolean };
 
 export type Ledger = {
   members: { id: string; name: string }[];
@@ -26,6 +26,7 @@ export async function addExpenseAs(
   actorId: string,
   householdId: string,
   raw: ExpenseInput,
+  options: { isPayment?: boolean } = {},
 ): Promise<{ id: string }> {
   const { household } = await loadAs(db, actorId, householdId);
   const parsed = expenseInputSchema.safeParse(raw);
@@ -47,6 +48,7 @@ export async function addExpenseAs(
       totalCents: input.totalCents,
       date: input.date,
       split,
+      isPayment: options.isPayment ?? false,
       createdById: actorId,
     },
     select: { id: true },
@@ -72,6 +74,7 @@ async function readExpenses(db: Db, householdId: string): Promise<ExpenseView[]>
     total: r.totalCents,
     date: r.date,
     createdById: r.createdById,
+    isPayment: r.isPayment,
     split: splitRuleSchema.parse(r.split), // never trust a JSON column's shape
   }));
 }
@@ -117,13 +120,19 @@ export async function recordPaymentAs(
   const { household } = await loadAs(db, actorId, householdId);
   const to = household.members.find((m) => m.userId === input.toId);
   if (!to || input.toId === actorId) throw new DomainError("UNKNOWN_MEMBER", "Pick another household member.");
-  return addExpenseAs(db, actorId, householdId, {
-    description: `Payment to ${to.name}`,
-    paidById: actorId,
-    totalCents: input.amountCents,
-    date: input.date,
-    split: { mode: "exact", amounts: { [input.toId]: input.amountCents } },
-  });
+  return addExpenseAs(
+    db,
+    actorId,
+    householdId,
+    {
+      description: `Payment to ${to.name}`,
+      paidById: actorId,
+      totalCents: input.amountCents,
+      date: input.date,
+      split: { mode: "exact", amounts: { [input.toId]: input.amountCents } },
+    },
+    { isPayment: true },
+  );
 }
 
 export async function reportAs(
@@ -145,7 +154,8 @@ export async function reportAs(
   const completions = done
     .filter((d) => members.some((m) => m.id === d.userId))
     .map((d) => ({ memberId: d.userId!, weight: d.weight, doneOn: d.doneOn! }));
-  const rows = fairnessReport({ memberIds: members.map((m) => m.id), month, completions, expenses });
+  const spending = expenses.filter((e) => !e.isPayment);
+  const rows = fairnessReport({ memberIds: members.map((m) => m.id), month, completions, expenses: spending });
   const nameOf = new Map(members.map((m) => [m.id, m.name]));
   return rows.map((r) => ({ ...r, name: nameOf.get(r.memberId)! }));
 }

@@ -122,6 +122,8 @@ model Expense {
   date        String
   /// SplitRule from src/lib/domain/split.ts, validated with Zod on every read and write.
   split       Json
+  /// A settle-up payment (US7): moves balances, but is not household spending in the US8 report.
+  isPayment   Boolean   @default(false)
   createdById String
   createdAt   DateTime  @default(now())
   household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
