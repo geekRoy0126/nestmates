@@ -26,4 +26,11 @@ describe("joinHousehold", () => {
       { userId: "c", role: "roommate" },
     ]);
   });
+
+  it("AC US1.4: a ninth member cannot join (TOO_MANY_MEMBERS)", () => {
+    let h = createHousehold("Home", "u0");
+    for (let i = 1; i < 8; i++) h = joinHousehold(h, `u${i}`);
+    expect(h.members).toHaveLength(8);
+    expect(() => joinHousehold(h, "u8")).toThrow(expect.objectContaining({ code: "TOO_MANY_MEMBERS" }));
+  });
 });
