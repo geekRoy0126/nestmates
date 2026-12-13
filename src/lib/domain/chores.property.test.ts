@@ -12,7 +12,11 @@ const membersArb = fc
 const choresArb = fc
   .uniqueArray(fc.integer({ min: 1, max: 99 }), { maxLength: 8 })
   .chain((ids) =>
-    fc.tuple(...ids.map((n) => fc.integer({ min: 1, max: 5 }).map((weight): Chore => ({ id: `c${n}`, name: `C${n}`, weight })))),
+    fc.tuple(
+      ...ids.map((n) =>
+        fc.integer({ min: 1, max: 5 }).map((weight): Chore => ({ id: `c${n}`, name: `C${n}`, weight })),
+      ),
+    ),
   );
 
 const householdArb = fc.tuple(membersArb, choresArb).chain(([members, chores]) =>

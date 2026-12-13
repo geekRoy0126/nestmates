@@ -101,15 +101,18 @@ describe("splitExpense", () => {
   });
 
   it("AC US5.3: by shares", () => {
-    expect(splitExpense({ total: 1000, split: { mode: "shares", shares: { a: 2, b: 1, c: 1 } } }, household)).toEqual(
-      { a: 500, b: 250, c: 250 },
-    );
+    expect(splitExpense({ total: 1000, split: { mode: "shares", shares: { a: 2, b: 1, c: 1 } } }, household)).toEqual({
+      a: 500,
+      b: 250,
+      c: 250,
+    });
   });
 
   it("AC US5.3: exact amounts that add up to the total", () => {
-    expect(splitExpense({ total: 8420, split: { mode: "exact", amounts: { a: 6920, b: 1500 } } }, household)).toEqual(
-      { a: 6920, b: 1500 },
-    );
+    expect(splitExpense({ total: 8420, split: { mode: "exact", amounts: { a: 6920, b: 1500 } } }, household)).toEqual({
+      a: 6920,
+      b: 1500,
+    });
   });
 
   it("AC US5.4: rejects exact amounts that don't add up to the total", () => {
@@ -121,7 +124,9 @@ describe("splitExpense", () => {
   it("AC US5.1: rejects exact amounts that are negative or fractional", () => {
     for (const bad of [-100, 10.5]) {
       expect(
-        codeOf(() => splitExpense({ total: 100, split: { mode: "exact", amounts: { a: 100 - bad, b: bad } } }, household)),
+        codeOf(() =>
+          splitExpense({ total: 100, split: { mode: "exact", amounts: { a: 100 - bad, b: bad } } }, household),
+        ),
       ).toBe("INVALID_AMOUNT");
     }
   });

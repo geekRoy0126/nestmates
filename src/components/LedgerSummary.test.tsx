@@ -38,7 +38,9 @@ describe("LedgerSummary", () => {
 
   it("AC US6.3: explains a balance line by line", () => {
     render(<LedgerSummary members={members} expenses={expenses} />);
-    const kim = within(screen.getByRole("region", { name: "Balances" })).getByText("Kim").closest("li")!;
+    const kim = within(screen.getByRole("region", { name: "Balances" }))
+      .getByText("Kim")
+      .closest("li")!;
     expect(within(kim).getByText(/Groceries/)).toHaveTextContent("Groceries: paid $0.00, share $30.00");
     expect(within(kim).getByText(/Internet/)).toHaveTextContent("Internet: paid $0.00, share $30.00");
   });
@@ -46,11 +48,17 @@ describe("LedgerSummary", () => {
   it("AC US7.1: lists the settle-up transfers", () => {
     render(<LedgerSummary members={members} expenses={expenses} />);
     const plan = screen.getByRole("region", { name: "Settle up" });
-    expect(within(plan).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Kim pays Alex $60.00"]);
+    expect(
+      within(plan)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent),
+    ).toEqual(["Kim pays Alex $60.00"]);
   });
 
   it("says when nobody owes anything", () => {
     render(<LedgerSummary members={members} expenses={[]} />);
-    expect(within(screen.getByRole("region", { name: "Settle up" })).getByText("Everyone is settled.")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Settle up" })).getByText("Everyone is settled."),
+    ).toBeInTheDocument();
   });
 });

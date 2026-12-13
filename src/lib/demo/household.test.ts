@@ -10,7 +10,9 @@ describe("demo household", () => {
   const ids = demoMembers.map((m) => m.id);
 
   it("passes every domain check the pages rely on", () => {
-    expect(() => scheduleWeeks({ members: demoMembers, chores: demoChores, awayByWeek: Array(DEMO_WEEKS).fill([]) })).not.toThrow();
+    expect(() =>
+      scheduleWeeks({ members: demoMembers, chores: demoChores, awayByWeek: Array(DEMO_WEEKS).fill([]) }),
+    ).not.toThrow();
     const balances = computeBalances(ids, demoExpenses);
     expect(() => settleUp(Object.fromEntries(ids.map((id) => [id, balances[id].balance])))).not.toThrow();
   });

@@ -41,14 +41,12 @@ function minimumTransfers(values: number[]): number {
 }
 
 /** Arbitrary balances for 2–8 members that sum to exactly 0 (what computeBalances guarantees). */
-const balancesArb = fc
-  .array(fc.integer({ min: -100_000, max: 100_000 }), { minLength: 1, maxLength: 7 })
-  .map((xs) => {
-    const ids = xs.map((_, i) => `m${i}`);
-    const balances: Record<string, number> = Object.fromEntries(xs.map((x, i) => [ids[i], x]));
-    balances[`m${xs.length}`] = -xs.reduce((s, x) => s + x, 0);
-    return balances;
-  });
+const balancesArb = fc.array(fc.integer({ min: -100_000, max: 100_000 }), { minLength: 1, maxLength: 7 }).map((xs) => {
+  const ids = xs.map((_, i) => `m${i}`);
+  const balances: Record<string, number> = Object.fromEntries(xs.map((x, i) => [ids[i], x]));
+  balances[`m${xs.length}`] = -xs.reduce((s, x) => s + x, 0);
+  return balances;
+});
 
 describe("settleUp", () => {
   it("AC US7.1: one debtor pays one creditor", () => {

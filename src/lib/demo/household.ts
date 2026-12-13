@@ -19,8 +19,26 @@ export const DEMO_WEEKS = 4;
 
 // One month of shared costs, one of each split mode (PRD US5).
 export const demoExpenses: Expense[] = [
-  { id: "e-rent", description: "Rent", paidBy: "m-alex", total: 270000, split: { mode: "shares", shares: { "m-alex": 2, "m-sam": 1, "m-kim": 1 } } },
+  {
+    id: "e-rent",
+    description: "Rent",
+    paidBy: "m-alex",
+    total: 270000,
+    split: { mode: "shares", shares: { "m-alex": 2, "m-sam": 1, "m-kim": 1 } },
+  },
   { id: "e-power", description: "Electricity", paidBy: "m-sam", total: 8737, split: { mode: "even" } },
-  { id: "e-costco", description: "Costco run", paidBy: "m-kim", total: 15420, split: { mode: "exact", amounts: { "m-alex": 4210, "m-sam": 6000, "m-kim": 5210 } } },
-  { id: "e-pizza", description: "Pizza night", paidBy: "m-sam", total: 4200, split: { mode: "even", among: ["m-sam", "m-kim"] } },
+  {
+    id: "e-costco",
+    description: "Costco run",
+    paidBy: "m-kim",
+    total: 15420,
+    split: { mode: "exact", amounts: { "m-alex": 4210, "m-sam": 6000, "m-kim": 5210 } },
+  },
+  {
+    id: "e-pizza",
+    description: "Pizza night",
+    paidBy: "m-sam",
+    total: 4200,
+    split: { mode: "even", among: ["m-sam", "m-kim"] },
+  },
 ];
