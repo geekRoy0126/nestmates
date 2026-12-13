@@ -67,4 +67,18 @@ describe("fairnessReport", () => {
     const sam = rows.find((r) => r.memberId === "sam");
     expect(sam).toMatchObject({ effortPoints: 2, paid: 3001, owed: 1501 });
   });
+
+  it("AC US8.4: every member gets a row, in join order, even with nothing that month", () => {
+    expect(fairnessReport(input({ memberIds: ["kim", "alex", "sam"] }))).toEqual([
+      { memberId: "kim", effortPoints: 0, effortShare: 0, paid: 0, owed: 0 },
+      { memberId: "alex", effortPoints: 0, effortShare: 0, paid: 0, owed: 0 },
+      { memberId: "sam", effortPoints: 0, effortShare: 0, paid: 0, owed: 0 },
+    ]);
+  });
+
+  it("AC US8.5 (assumed): a malformed month is rejected (INVALID_MONTH)", () => {
+    for (const month of ["2026-13", "2026-1", "26-12", "2026-00", "december"]) {
+      expect(() => fairnessReport(input({ month }))).toThrow(expect.objectContaining({ code: "INVALID_MONTH" }));
+    }
+  });
 });
