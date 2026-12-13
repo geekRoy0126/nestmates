@@ -1,0 +1,114 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Next.js keeps the previous route mounted but hidden (Activity), so scope queries to the visible form/region.
+const visible = { visible: true } as const;
+
+async function signUp(page: Page, name: string, email: string) {
+  const form = page.getByRole("form", { name: "Create account" });
+  await form.getByLabel("Name").fill(name);
+  await form.getByLabel("Email").fill(email);
+  await form.getByLabel("Password").fill("correct horse battery staple");
+  await form.getByRole("button", { name: "Create account" }).click();
+}
+
+test("two roommates share chores and bills, then settle up (US1–US8)", async ({ browser, page }) => {
+  const stamp = `${Date.now()}`;
+
+  // US1 — the admin signs up and creates a household.
+  await page.goto("/signup");
+  await signUp(page, "Alex", `alex-${stamp}@e2e.test`);
+  await expect(page).toHaveURL(/\/households$/);
+  await page.getByLabel("Household name").filter(visible).fill("Maple 4B");
+  await page.getByRole("button", { name: "Create household" }).click();
+  await expect(page.getByRole("heading", { name: "Maple 4B" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Invite at least 1 more roommate" })).toBeVisible();
+  const invite = await page.getByLabel("Invite link").filter(visible).inputValue();
+  const householdUrl = page.url();
+
+  // US1 — a second person opens the invite, signs up and joins as a roommate.
+  const sam = await (await browser.newContext()).newPage();
+  await sam.goto(invite);
+  await expect(sam).toHaveURL(/\/signin\?next=/);
+  await sam.getByRole("link", { name: "Create an account" }).click();
+  await signUp(sam, "Sam", `sam-${stamp}@e2e.test`);
+  await sam.getByRole("button", { name: "Join household" }).click();
+  await expect(sam.getByRole("heading", { name: "Maple 4B" })).toBeVisible();
+  await expect(sam.getByLabel("Invite link")).toHaveCount(0); // roommates never see the invite secret
+
+  // US2 — only the admin defines chores.
+  await sam.goto(`${householdUrl}/admin`);
+  await expect(sam.getByRole("heading", { name: "Admin only" })).toBeVisible();
+  await page.goto(`${householdUrl}/admin`);
+  for (const [name, weight] of [
+    ["Bathroom", "3"],
+    ["Trash", "1"],
+  ]) {
+    const form = page.getByRole("form", { name: "Add chore" });
+    await form.getByLabel("Chore name").fill(name);
+    await form.getByLabel("Effort (1–5)").fill(weight);
+    await form.getByRole("button", { name: "Add chore" }).click();
+    await expect(page.getByRole("button", { name: `Remove ${name}` })).toBeVisible();
+  }
+
+  // US3 — the heavier chore goes first, to the member with fewest points (tie → join order), with a reason.
+  await page.goto(`${householdUrl}/chores`);
+  const week = page.getByRole("region", { name: "This week's chores" });
+  await expect(week.getByRole("row", { name: /Bathroom 3 Alex fewest points/ })).toBeVisible();
+  await expect(week.getByRole("row", { name: /Trash 1 Sam/ })).toBeVisible();
+
+  // US4 — Alex marks their own chore done; Sam has no button for it.
+  await page.getByRole("button", { name: "Mark Bathroom done" }).click();
+  await expect(week.getByText(/^Done \d{4}-\d{2}-\d{2}$/)).toBeVisible();
+  await sam.goto(`${householdUrl}/chores`);
+  await expect(sam.getByRole("button", { name: "Mark Bathroom done" })).toHaveCount(0);
+
+  // US5 — Sam logs $90.01 split evenly; the odd cent goes to the first member in join order.
+  await sam.goto(`${householdUrl}/money`);
+  const add = sam.getByRole("form", { name: "Add expense" });
+  await add.getByLabel("What for").fill("Groceries");
+  await add.getByLabel("Amount ($)").fill("90.01");
+  await add.getByRole("button", { name: "Add expense" }).click();
+  await expect(add.getByRole("status")).toHaveText("Expense added.");
+
+  // US6 — explained balances.
+  const balances = sam.getByRole("region", { name: "Balances" });
+  await expect(balances).toContainText("Alex owes $45.01");
+  await expect(balances).toContainText("Sam is owed $45.01");
+  await expect(balances).toContainText("Groceries: paid $90.01, share $45.00");
+
+  // US7 — settle up in one transfer, record it, everyone is at zero.
+  await page.goto(`${householdUrl}/money`);
+  await expect(page.getByRole("region", { name: "Settle up" })).toContainText("Alex pays Sam $45.01");
+  await page.getByRole("button", { name: "I paid Sam" }).click();
+  await expect(page.getByRole("region", { name: "Settle up" })).toContainText("Everyone is settled.");
+
+  // US8 — the admin's monthly report: effort and spending (the payment is not spending).
+  await page.goto(`${householdUrl}/admin`);
+  const report = page.getByRole("table", { name: /Fairness report/ });
+  await expect(report.getByRole("row", { name: /Alex 3 100% \$0\.00 \$45\.01/ })).toBeVisible();
+  await expect(report.getByRole("row", { name: /Sam 0 0% \$90\.01 \$45\.00/ })).toBeVisible();
+});
+
+test("a stranger cannot open someone else's household (OWASP A01)", async ({ page }) => {
+  await page.goto("/signup");
+  await signUp(page, "Eve", `eve-${Date.now()}@e2e.test`);
+  await expect(page).toHaveURL(/\/households$/);
+  await page.goto("/h/not-my-household/money");
+  await expect(page.getByText("This page could not be found.")).toBeVisible();
+});
+
+test("signed-out visitors are sent to sign in; a wrong password says so", async ({ page }) => {
+  await page.goto("/households");
+  await expect(page).toHaveURL(/\/signin\?next=%2Fhouseholds/);
+  await page.getByRole("form", { name: "Sign in" }).getByLabel("Email").fill("nobody@e2e.test");
+  await page.getByRole("form", { name: "Sign in" }).getByLabel("Password").fill("wrong password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("form", { name: "Sign in" }).getByRole("alert")).toHaveText("Wrong email or password.");
+});
+
+test("landing page works on a phone without horizontal scroll @mobile", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});
