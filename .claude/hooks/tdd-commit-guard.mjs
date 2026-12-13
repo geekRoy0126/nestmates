@@ -6,12 +6,15 @@ import { spawnSync } from "node:child_process";
 
 import { block, projectDir, readInput } from "./lib.mjs";
 
-const command = readInput().tool_input?.command ?? "";
+// Heredoc bodies are file content, not commands: drop them before looking for `git commit` (v3 — v2 still
+// matched a docs heredoc that quoted a blocked `git commit -m "test(red)…"` command).
+const HEREDOC = /<<-?\s*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n\s*\2\s*(?=\n|$)/g;
+const command = (readInput().tool_input?.command ?? "").replace(HEREDOC, "<<heredoc");
 const commitAt = command.search(/\bgit\s+commit\b/);
 if (commitAt < 0) process.exit(0);
 
-// Only the commit message's subject decides — not other text in the same command (v1 matched a heredoc that
-// merely mentioned "test(red)" and blocked a docs commit).
+// Only the commit message's subject decides — not other text in the same command (v1 matched any "test(red)" in
+// the command and blocked a docs commit).
 const message = /\s-m\s+(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+))/.exec(command.slice(commitAt));
 const subject = (message?.[1] ?? message?.[2] ?? message?.[3] ?? "").split("\n")[0].trim();
 const label = /^(test\(red\)|feat\(green\)|fix\(green\))/.exec(subject)?.[1];
