@@ -6,7 +6,5 @@ export type Membership = { userId: string; role: Role };
 export type Household = { name: string; members: Membership[] };
 
 export function createHousehold(name: string, creatorId: string): Household {
-  void name;
-  void creatorId;
-  throw new Error("not implemented");
+  return { name: name.trim(), members: [{ userId: creatorId, role: "admin" }] };
 }
