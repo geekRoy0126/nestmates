@@ -100,10 +100,28 @@ test("a stranger cannot open someone else's household (OWASP A01)", async ({ pag
 test("signed-out visitors are sent to sign in; a wrong password says so", async ({ page }) => {
   await page.goto("/households");
   await expect(page).toHaveURL(/\/signin\?next=%2Fhouseholds/);
-  await page.getByRole("form", { name: "Sign in" }).getByLabel("Email").fill("nobody@e2e.test");
+  // A fresh email per run: failures are counted per email (SEC1), so a fixed one would be limited on re-runs.
+  await page.getByRole("form", { name: "Sign in" }).getByLabel("Email").fill(`nobody-${Date.now()}@e2e.test`);
   await page.getByRole("form", { name: "Sign in" }).getByLabel("Password").fill("wrong password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("form", { name: "Sign in" }).getByRole("alert")).toHaveText("Wrong email or password.");
+});
+
+test("the 6th sign-in attempt for an email within 15 minutes is refused (SEC1, OWASP A07)", async ({ page }) => {
+  const email = `guess-${Date.now()}@e2e.test`;
+  await page.goto("/signin");
+  const form = page.getByRole("form", { name: "Sign in" });
+  for (let i = 1; i <= 6; i++) {
+    await form.getByLabel("Email").fill(email);
+    await form.getByLabel("Password").fill(`wrong password ${i}`);
+    // Wait for each server action to answer: the alert text is the same for attempts 1–5, so it can't tell them apart.
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === "POST"),
+      form.getByRole("button", { name: "Sign in" }).click(),
+    ]);
+    const expected = i <= 5 ? "Wrong email or password." : /Too many sign-in attempts\. Try again in 15 minutes\./;
+    await expect(form.getByRole("alert")).toHaveText(expected);
+  }
 });
 
 test("landing page works on a phone without horizontal scroll @mobile", async ({ page }) => {
