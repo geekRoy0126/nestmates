@@ -1,0 +1,47 @@
+name: User story / feature
+description: A PRD story or slice of one, with acceptance criteria written as testable specifications.
+labels: ["story"]
+body:
+  - type: input
+    id: story
+    attributes:
+      label: PRD story
+      description: Story id from docs/PRD.md, e.g. US4
+    validations:
+      required: true
+  - type: textarea
+    id: story_text
+    attributes:
+      label: As a … I want … so that …
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria (testable)
+      description: 'One per line as Given / When / Then. Each becomes an `it("AC USn.k: …")` test.'
+      value: |
+        - [ ] AC USn.1 — Given … When … Then …
+        - [ ] AC USn.2 — Given … When … Then …
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security acceptance criteria
+      description: "Who may do this (role per household)? What input is validated? What must a non-member see?"
+      value: |
+        - [ ] Only members of the household (role: …) can …; others get NOT_MEMBER / 404
+        - [ ] All input validated with Zod / domain rules on the server
+    validations:
+      required: true
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: Sprint
+      options: ["Sprint 1", "Sprint 2", "Sprint 3"]
+  - type: dropdown
+    id: owner
+    attributes:
+      label: Owner
+      options: ["Ruoyu", "Qingyu", "Pair"]
