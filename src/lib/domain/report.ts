@@ -1,4 +1,5 @@
 import type { Expense } from "./balances";
+import { splitExpense } from "./split";
 import type { Cents } from "./types";
 
 /** One chore marked done (US4) — its weight is the chore's effort points (US2). */
@@ -23,14 +24,22 @@ export type ReportInput = {
   expenses: readonly DatedExpense[];
 };
 
-export function fairnessReport({ memberIds, completions }: ReportInput): ReportRow[] {
-  const effort = new Map(memberIds.map((id) => [id, 0]));
-  for (const c of completions) effort.set(c.memberId, (effort.get(c.memberId) ?? 0) + c.weight);
-  return memberIds.map((memberId) => ({
-    memberId,
-    effortPoints: effort.get(memberId) ?? 0,
-    effortShare: 0,
-    paid: 0,
-    owed: 0,
-  }));
+/** US8: per member, effort done and money paid/owed. Owed reuses `splitExpense`, so it always agrees with US6. */
+export function fairnessReport({ memberIds, completions, expenses }: ReportInput): ReportRow[] {
+  const rows = new Map<string, ReportRow>(
+    memberIds.map((memberId) => [memberId, { memberId, effortPoints: 0, effortShare: 0, paid: 0, owed: 0 }]),
+  );
+  for (const c of completions) {
+    const row = rows.get(c.memberId);
+    if (row) row.effortPoints += c.weight;
+  }
+  for (const e of expenses) {
+    const payer = rows.get(e.paidBy);
+    if (payer) payer.paid += e.total;
+    for (const [id, part] of Object.entries(splitExpense(e, memberIds))) {
+      const row = rows.get(id);
+      if (row) row.owed += part;
+    }
+  }
+  return [...rows.values()];
 }
