@@ -7,14 +7,36 @@ export default defineConfig({
     tsconfigPaths: true, // resolves "@/..." from tsconfig.json
   },
   test: {
-    include: ["src/**/*.test.{ts,tsx}"],
-    environment: "jsdom",
-    setupFiles: ["./vitest.setup.ts"],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.{ts,tsx}"],
+          exclude: ["src/**/*.int.test.ts"],
+          environment: "jsdom",
+          setupFiles: ["./vitest.setup.ts"],
+        },
+      },
+      {
+        // Service layer against a real PostgreSQL (DATABASE_URL_TEST). Files share one DB, so they run serially.
+        extends: true,
+        test: {
+          name: "integration",
+          include: ["src/**/*.int.test.ts"],
+          environment: "node",
+          fileParallelism: false,
+        },
+      },
+    ],
     coverage: {
       provider: "v8",
-      include: ["src/lib/**/*.ts"],
-      exclude: ["src/**/*.test.ts"],
+      include: ["src/lib/**/*.ts", "src/server/**/*.ts", "src/components/**/*.tsx"],
+      exclude: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/generated/**"],
       thresholds: {
+        lines: 70,
+        functions: 70,
+        branches: 70,
         "src/lib/domain/**": { lines: 90, functions: 90, branches: 85 },
       },
     },
