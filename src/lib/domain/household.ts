@@ -44,7 +44,15 @@ export function requireRole(household: Household, userId: string, role: Role): M
   return membership;
 }
 
+/** PRD lower bound: chores and bills need someone to share with, so the UI gates them on 2+ members. */
 export function householdReadiness(household: Household): { ready: boolean; reason: string } {
-  void household;
-  throw new Error("not implemented");
+  const count = household.members.length;
+  if (count < MIN_MEMBERS) {
+    const missing = MIN_MEMBERS - count;
+    return {
+      ready: false,
+      reason: `Invite at least ${missing} more roommate — a household has ${MIN_MEMBERS}–${MAX_MEMBERS} members.`,
+    };
+  }
+  return { ready: true, reason: `${count} of ${MAX_MEMBERS} members.` };
 }
