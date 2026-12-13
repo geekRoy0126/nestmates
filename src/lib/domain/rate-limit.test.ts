@@ -20,4 +20,21 @@ describe("signInDecision (SEC1)", () => {
     expect(MAX_FAILURES).toBe(5);
     expect(WINDOW_MS).toBe(15 * MIN);
   });
+
+  it("AC SEC1.1: failures older than 15 minutes do not count", () => {
+    const stale = [15, 16, 30, 60, 120].map((m) => NOW - m * MIN);
+    expect(signInDecision([...stale, NOW - 1 * MIN], NOW)).toEqual({ allowed: true });
+  });
+
+  it("AC SEC1.3: the refusal says when to try again, in whole minutes rounded up", () => {
+    // oldest counted failure was 10 min 30 s ago → 4 min 30 s left → "5 minutes"
+    const five = [10.5, 8, 6, 4, 2].map((m) => NOW - m * MIN);
+    expect(signInDecision(five, NOW)).toEqual({
+      allowed: false,
+      retryAfterMs: 4.5 * MIN,
+      reason: "Too many sign-in attempts. Try again in 5 minutes.",
+    });
+    const almost = [14.99, 8, 6, 4, 2].map((m) => NOW - m * MIN);
+    expect(signInDecision(almost, NOW)).toMatchObject({ reason: "Too many sign-in attempts. Try again in 1 minute." });
+  });
 });
