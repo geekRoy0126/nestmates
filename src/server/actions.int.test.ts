@@ -231,4 +231,18 @@ describe("server actions (form boundary, integration)", () => {
       error: expect.any(String),
     });
   });
+
+  it("AC SEC1.3: sign-in shows the wait time when rate limited, and one message for any wrong credentials", async () => {
+    const { signIn } = await import("@/auth");
+    const { AuthError } = await import("next-auth");
+    const fields = form({ email: "sam@test.local", password: "whatever-it-is" });
+
+    vi.mocked(signIn).mockRejectedValueOnce(Object.assign(new AuthError(), { code: "rate_limited:5" }));
+    expect(await actions.signInAction(undefined, fields)).toEqual({
+      error: "Too many sign-in attempts. Try again in 5 minutes.",
+    });
+
+    vi.mocked(signIn).mockRejectedValueOnce(Object.assign(new AuthError(), { code: "credentials" }));
+    expect(await actions.signInAction(undefined, fields)).toEqual({ error: "Wrong email or password." });
+  });
 });
