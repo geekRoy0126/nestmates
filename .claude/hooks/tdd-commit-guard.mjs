@@ -1,0 +1,49 @@
+// PreToolUse (Bash): enforce the TDD commit labels from CLAUDE.md.
+//   test(red): …   → the staged test files must FAIL when run (and fail on an assertion, not on a missing import)
+//   feat(green): … / fix(green): … → the staged test files (or, if none, the whole unit suite) must PASS
+// The HW5 retro found that a skill can only *ask* for real red; this hook *checks* it.
+import { spawnSync } from "node:child_process";
+
+import { block, projectDir, readInput } from "./lib.mjs";
+
+const command = readInput().tool_input?.command ?? "";
+if (!/\bgit\s+commit\b/.test(command)) process.exit(0);
+
+const label = /(test\(red\)|feat\(green\)|fix\(green\))/.exec(command)?.[1];
+if (!label) process.exit(0);
+
+// The commit message decides, so the run must happen before the commit: chaining `vitest && git commit` is fine,
+// but a red commit chained *after* a run with `;` is exactly what the guard is for.
+const staged = spawnSync("git", ["diff", "--cached", "--name-only", "--diff-filter=AM"], {
+  cwd: projectDir(),
+  encoding: "utf8",
+})
+  .stdout.split("\n")
+  .filter((f) => /\.test\.tsx?$/.test(f));
+
+if (label === "test(red)" && staged.length === 0) {
+  block("test(red) commit with no staged *.test.ts file. Stage the new failing test first (git add <test-file>).");
+}
+
+const args = ["--no-install", "vitest", "run", ...(staged.length ? staged : ["--project", "unit"])];
+const run = spawnSync("npx", args, {
+  cwd: projectDir(),
+  encoding: "utf8",
+  shell: process.platform === "win32",
+  env: { ...process.env, CI: "1" },
+});
+const output = `${run.stdout}\n${run.stderr}`;
+const tail = output.trim().split("\n").slice(-25).join("\n");
+
+if (label === "test(red)") {
+  if (run.status === 0) block(`test(red) but the staged tests PASS — this is not red.\n${tail}`);
+  if (/No test files found|Failed to resolve import|SyntaxError|Transform failed|no tests/i.test(output)) {
+    block(
+      `test(red) fails for the wrong reason (missing import / syntax / no tests). Add a stub that throws "not implemented" so the test fails on an assertion.\n${tail}`,
+    );
+  }
+  process.exit(0);
+}
+
+if (run.status !== 0) block(`${label} but tests FAIL — make them pass before a green commit.\n${tail}`);
+process.exit(0);
