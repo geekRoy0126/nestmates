@@ -1,4 +1,5 @@
 import type { Expense } from "./balances";
+import { DomainError } from "./errors";
 import { splitExpense } from "./split";
 import type { Cents } from "./types";
 
@@ -30,7 +31,10 @@ function inMonth(isoDate: string, month: string): boolean {
   return isoDate.startsWith(`${month}-`);
 }
 
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
 export function fairnessReport({ memberIds, month, completions, expenses }: ReportInput): ReportRow[] {
+  if (!MONTH.test(month)) throw new DomainError("INVALID_MONTH", `"${month}" is not a calendar month (YYYY-MM).`);
   const rows = new Map<string, ReportRow>(
     memberIds.map((memberId) => [memberId, { memberId, effortPoints: 0, effortShare: 0, paid: 0, owed: 0 }]),
   );
