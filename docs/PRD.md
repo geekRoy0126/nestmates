@@ -70,10 +70,6 @@ Roles are **per household**: one person can be admin of one household and a room
 - A successful sign-in clears that email's failures.
 - The refusal is the same whether or not the account exists, and says when to try again.
 
-### SEC2 — Content-Security-Policy (every user) · issue #11, OWASP A05
-- Every response carries a CSP that allows scripts, styles, frames and form posts only from the app itself
-  (`default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`).
-- The app keeps working under the policy (E2E journeys pass).
 
 ## Stretch
 - Receipt/message → draft expense assistant (Claude Agent SDK) that calls the split functions as tools.

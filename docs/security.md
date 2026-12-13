@@ -24,9 +24,11 @@ household's data (IDOR) or taking over an account.
 | **A09 Logging & monitoring failures** | Secrets in logs | No logging of credentials/tokens; Vercel request logs; gitleaks blocks secrets in commits | `.githooks/pre-commit`, CI `security` job |
 | **A10 SSRF** | Server fetching user URLs | The server never fetches user-supplied URLs | — |
 
-Known gaps (tracked for the next sprint): no Content-Security-Policy yet (issue #11), no email verification. The
-sign-in limit is per email and its check-then-insert is not atomic, so a burst of parallel guesses can exceed 5 by a
-few; a per-IP limit (Vercel WAF) would complement it.
+Known gaps (tracked for the next sprint): no Content-Security-Policy yet (issue #11), no email verification.
+The sign-in limit is per email (SEC1): it stops password guessing against one account, but anyone who knows an
+email can keep that account locked by failing 5 times every 15 minutes, and it does not slow a spray across many
+emails. A per-IP limit (Vercel WAF) would address both; attempts for one email are serialised with a Postgres
+advisory lock, so parallel bursts are counted correctly.
 
 ## Security gates (from the 8-gate pipeline)
 

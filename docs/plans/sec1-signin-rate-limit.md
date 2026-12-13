@@ -24,6 +24,8 @@ the refusal is the same for existing and unknown accounts. Closes the "no rate l
 | SEC1.3 | PRD | `AC SEC1.3: an unknown email is limited the same way and gets the same answer` | `sign-in.int.test.ts` |
 | SEC1.3 | PRD | `AC SEC1.3: the refusal says when to try again` (minutes, rounded up) | `rate-limit.test.ts` |
 | SEC1.4 (assumed) | — | `AC SEC1.4 (assumed): email is trimmed and lower-cased before counting` | `sign-in.int.test.ts` |
+| SEC1.5 (assumed, review M1) | security-reviewer | `AC SEC1.5 (assumed): a burst of parallel guesses gets at most 5 password checks` | `sign-in.int.test.ts` |
+| SEC1.6 (assumed, review M3) | security-reviewer | `AC SEC1.6 (assumed): failures older than the window are pruned, and over-long emails are not stored` | `sign-in.int.test.ts` |
 
 Property: never blocked with < 5 recent failures; when blocked, `retryAfterMs` is in (0, 15 min].
 
@@ -46,7 +48,7 @@ export function verifyCredentials(db, email, password, now: number): Promise<Ver
 (`code = "rate_limited:<minutes>"`); `signInAction` turns that code into the domain's message ("Too many sign-in
 attempts. Try again in N minutes."). The code carries only the wait time, never whether the account exists.
 
-Known limit: check-then-insert is not atomic, so a burst of parallel requests can exceed 5 by a few — acceptable
-against password guessing, noted in `docs/security.md`.
+Review follow-up: the first version was check-then-insert, so a parallel burst could exceed 5 (security-reviewer M1).
+Fixed with a transaction-scoped advisory lock per email (SEC1.5). Stale rows are pruned on every attempt (M3, SEC1.6).
 
 UI slice: none beyond the error message on the existing sign-in form.
