@@ -64,6 +64,17 @@ Roles are **per household**: one person can be admin of one household and a room
 ### US8 — Monthly fairness report (admin)
 - Per member: effort points done, money paid, money owed, for a calendar month.
 
+### SEC1 — Rate-limit sign-in (every user) · issue #10, OWASP A07
+- After 5 failed sign-in attempts for an email within 15 minutes, further attempts for that email are refused until
+  the oldest of those failures is 15 minutes old.
+- A successful sign-in clears that email's failures.
+- The refusal is the same whether or not the account exists, and says when to try again.
+
+### SEC2 — Content-Security-Policy (every user) · issue #11, OWASP A05
+- Every response carries a CSP that allows scripts, styles, frames and form posts only from the app itself
+  (`default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`).
+- The app keeps working under the policy (E2E journeys pass).
+
 ## Stretch
 - Receipt/message → draft expense assistant (Claude Agent SDK) that calls the split functions as tools.
 - Weekly reminder email.
