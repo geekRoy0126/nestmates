@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createHousehold, joinHousehold } from "./household";
+import { createHousehold, joinHousehold, requireRole } from "./household";
 
 describe("createHousehold", () => {
   it("AC US1.1: the creator is the first member and the admin", () => {
@@ -38,5 +38,18 @@ describe("joinHousehold", () => {
     const h = joinHousehold(createHousehold("Home", "a"), "b");
     expect(() => joinHousehold(h, "b")).toThrow(expect.objectContaining({ code: "DUPLICATE_MEMBER" }));
     expect(() => joinHousehold(h, "a")).toThrow(expect.objectContaining({ code: "DUPLICATE_MEMBER" }));
+  });
+});
+
+describe("requireRole", () => {
+  const h = joinHousehold(createHousehold("Home", "admin"), "mate");
+
+  it("AC US1.6: requireRole rejects non-members (NOT_MEMBER) and roommates for admin actions (NOT_ADMIN)", () => {
+    expect(requireRole(h, "admin", "admin")).toEqual({ userId: "admin", role: "admin" });
+    expect(requireRole(h, "mate", "roommate")).toEqual({ userId: "mate", role: "roommate" });
+    // Every member can do roommate things, the admin included (PRD roles table: "Everything a roommate can, plus").
+    expect(requireRole(h, "admin", "roommate").role).toBe("admin");
+    expect(() => requireRole(h, "mate", "admin")).toThrow(expect.objectContaining({ code: "NOT_ADMIN" }));
+    expect(() => requireRole(h, "stranger", "roommate")).toThrow(expect.objectContaining({ code: "NOT_MEMBER" }));
   });
 });
