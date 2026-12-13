@@ -51,4 +51,20 @@ describe("fairnessReport", () => {
       ["kim", 0, 100000 + 1500],
     ]);
   });
+
+  it("AC US8.3: chores and expenses outside the month are ignored", () => {
+    const rows = fairnessReport(
+      input({
+        month: "2026-12",
+        completions: [
+          { memberId: "sam", weight: 5, doneOn: "2026-11-30" },
+          { memberId: "sam", weight: 2, doneOn: "2026-12-31" },
+          { memberId: "sam", weight: 4, doneOn: "2027-01-01" },
+        ],
+        expenses: [{ ...rent, date: "2026-11-30" }, pizza, { ...pizza, id: "e-next", date: "2027-01-01" }],
+      }),
+    );
+    const sam = rows.find((r) => r.memberId === "sam");
+    expect(sam).toMatchObject({ effortPoints: 2, paid: 3001, owed: 1501 });
+  });
 });
