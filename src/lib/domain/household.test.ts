@@ -33,4 +33,10 @@ describe("joinHousehold", () => {
     expect(h.members).toHaveLength(8);
     expect(() => joinHousehold(h, "u8")).toThrow(expect.objectContaining({ code: "TOO_MANY_MEMBERS" }));
   });
+
+  it("AC US1.5 (assumed): joining twice is rejected (DUPLICATE_MEMBER)", () => {
+    const h = joinHousehold(createHousehold("Home", "a"), "b");
+    expect(() => joinHousehold(h, "b")).toThrow(expect.objectContaining({ code: "DUPLICATE_MEMBER" }));
+    expect(() => joinHousehold(h, "a")).toThrow(expect.objectContaining({ code: "DUPLICATE_MEMBER" }));
+  });
 });
