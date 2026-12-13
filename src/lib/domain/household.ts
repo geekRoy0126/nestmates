@@ -8,6 +8,9 @@ export type Membership = { userId: string; role: Role };
 export type Household = { name: string; members: Membership[] };
 
 const MAX_NAME_LENGTH = 60;
+/** PRD US1: a household has 2–8 members. */
+export const MIN_MEMBERS = 2;
+export const MAX_MEMBERS = 8;
 
 export function createHousehold(rawName: string, creatorId: string): Household {
   const name = rawName.trim();
@@ -19,5 +22,8 @@ export function createHousehold(rawName: string, creatorId: string): Household {
 
 /** US1: whoever opens the invite link joins as a roommate, last in join order. */
 export function joinHousehold(household: Household, userId: string): Household {
+  if (household.members.length >= MAX_MEMBERS) {
+    throw new DomainError("TOO_MANY_MEMBERS", `A household has at most ${MAX_MEMBERS} members.`);
+  }
   return { ...household, members: [...household.members, { userId, role: "roommate" }] };
 }
