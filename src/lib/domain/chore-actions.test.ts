@@ -27,8 +27,12 @@ describe("markDone", () => {
 
   it("AC US4.9 (assumed): an unknown chore id is rejected (UNKNOWN_CHORE)", () => {
     expect(codeOf(() => markDone(tasks, "nope", "a"))).toBe("UNKNOWN_CHORE");
-    expect(codeOf(() => requestSwap(tasks, { requesterId: "a", choreId: "nope", targetChoreId: "dish" }))).toBe("UNKNOWN_CHORE");
-    expect(codeOf(() => requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "nope" }))).toBe("UNKNOWN_CHORE");
+    expect(codeOf(() => requestSwap(tasks, { requesterId: "a", choreId: "nope", targetChoreId: "dish" }))).toBe(
+      "UNKNOWN_CHORE",
+    );
+    expect(codeOf(() => requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "nope" }))).toBe(
+      "UNKNOWN_CHORE",
+    );
   });
 
   it("AC US4.2: marking someone else's chore done is rejected (NOT_ASSIGNEE)", () => {
@@ -40,7 +44,13 @@ describe("requestSwap", () => {
   it("AC US4.3: a swap request is pending and changes no assignment", () => {
     const before = JSON.stringify(tasks);
     const swap = requestSwap(tasks, { requesterId: "a", choreId: "bath", targetChoreId: "dish" });
-    expect(swap).toEqual({ requesterId: "a", choreId: "bath", targetId: "b", targetChoreId: "dish", status: "pending" });
+    expect(swap).toEqual({
+      requesterId: "a",
+      choreId: "bath",
+      targetId: "b",
+      targetChoreId: "dish",
+      status: "pending",
+    });
     expect(JSON.stringify(tasks)).toBe(before);
   });
 
@@ -56,20 +66,28 @@ describe("requestSwap", () => {
 
   it("AC US4.6 (assumed): a swap request must offer your own chore and ask for another member's (NOT_ASSIGNEE)", () => {
     // offering a chore that is not yours
-    expect(codeOf(() => requestSwap(tasks, { requesterId: "a", choreId: "dish", targetChoreId: "bath" }))).toBe("NOT_ASSIGNEE");
+    expect(codeOf(() => requestSwap(tasks, { requesterId: "a", choreId: "dish", targetChoreId: "bath" }))).toBe(
+      "NOT_ASSIGNEE",
+    );
     // asking for your own chore
     const own = toTasks([
       { choreId: "bath", memberId: "a", reason: "" },
       { choreId: "dish", memberId: "a", reason: "" },
     ]);
-    expect(codeOf(() => requestSwap(own, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe("NOT_ASSIGNEE");
+    expect(codeOf(() => requestSwap(own, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe(
+      "NOT_ASSIGNEE",
+    );
   });
 
   it("AC US4.7 (assumed): a done chore cannot be swapped (ALREADY_DONE)", () => {
     const doneMine = markDone(tasks, "bath", "a");
-    expect(codeOf(() => requestSwap(doneMine, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe("ALREADY_DONE");
+    expect(codeOf(() => requestSwap(doneMine, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe(
+      "ALREADY_DONE",
+    );
     const doneTheirs = markDone(tasks, "dish", "b");
-    expect(codeOf(() => requestSwap(doneTheirs, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe("ALREADY_DONE");
+    expect(codeOf(() => requestSwap(doneTheirs, { requesterId: "a", choreId: "bath", targetChoreId: "dish" }))).toBe(
+      "ALREADY_DONE",
+    );
   });
 
   it("AC US4.8 (assumed): a swap can be accepted only once (SWAP_NOT_PENDING)", () => {

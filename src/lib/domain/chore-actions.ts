@@ -61,7 +61,11 @@ export function acceptSwap(
       return { ...t, memberId: swap.targetId, reason: `swapped: ${swap.requesterId} asked, ${swap.targetId} accepted` };
     }
     if (t.choreId === swap.targetChoreId) {
-      return { ...t, memberId: swap.requesterId, reason: `swapped: ${swap.requesterId} asked, ${swap.targetId} accepted` };
+      return {
+        ...t,
+        memberId: swap.requesterId,
+        reason: `swapped: ${swap.requesterId} asked, ${swap.targetId} accepted`,
+      };
     }
     return t;
   });

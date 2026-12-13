@@ -1,0 +1,12 @@
+.next
+coverage
+node_modules
+package-lock.json
+docs/hw4
+docs/hw5
+reports
+src/generated
+.playwright-mcp
+playwright-report
+test-results
+*.md

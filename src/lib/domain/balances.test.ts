@@ -49,7 +49,13 @@ describe("computeBalances", () => {
   });
 
   it("AC US6.3: a payer outside the split still gets a line (paid, owes nothing)", () => {
-    const gift: Expense = { id: "e3", description: "Kim's cake", paidBy: "alex", total: 2000, split: { mode: "exact", amounts: { kim: 2000 } } };
+    const gift: Expense = {
+      id: "e3",
+      description: "Kim's cake",
+      paidBy: "alex",
+      total: 2000,
+      split: { mode: "exact", amounts: { kim: 2000 } },
+    };
     const b = computeBalances(members, [gift]);
     expect(b.alex.lines).toEqual([{ expenseId: "e3", description: "Kim's cake", paid: 2000, owed: 0, net: 2000 }]);
   });

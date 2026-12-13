@@ -40,7 +40,11 @@ describe("chore action invariants", () => {
       fc.property(tasksArb, fc.nat(), (tasks, i) => {
         const t = tasks[i % tasks.length]!;
         const after = markDone(tasks, t.choreId, t.memberId!);
-        const withoutDone = (x: (typeof tasks)[number]) => ({ choreId: x.choreId, memberId: x.memberId, reason: x.reason });
+        const withoutDone = (x: (typeof tasks)[number]) => ({
+          choreId: x.choreId,
+          memberId: x.memberId,
+          reason: x.reason,
+        });
         expect(after.map(withoutDone)).toEqual(tasks.map(withoutDone));
         expect(after.filter((x) => x.done).map((x) => x.choreId)).toEqual([t.choreId]);
       }),

@@ -42,7 +42,11 @@ export function ChoreSchedule({ members, chores, weeks }: Props) {
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
         {schedule.weeks.map((assignments, week) => (
-          <section key={week} aria-labelledby={`week-${week}`} className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+          <section
+            key={week}
+            aria-labelledby={`week-${week}`}
+            className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800"
+          >
             <h2 id={`week-${week}`} className="mb-2 font-semibold">
               Week {week + 1}
             </h2>

@@ -15,8 +15,8 @@ export default function ChoresPage() {
         </Link>
         <h1 className="mt-1 text-2xl font-semibold">Chore rotation</h1>
         <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-          Each chore goes to whoever has the fewest effort points so far. Mark someone away and their chores move to
-          the others. Hover a row to see why it was assigned.
+          Each chore goes to whoever has the fewest effort points so far. Mark someone away and their chores move to the
+          others. Hover a row to see why it was assigned.
         </p>
       </div>
       <ChoreSchedule members={demoMembers} chores={demoChores} weeks={DEMO_WEEKS} />
