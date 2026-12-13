@@ -57,8 +57,12 @@ export function householdReadiness(household: Household): { ready: boolean; reas
   return { ready: true, reason: `${count} of ${MAX_MEMBERS} members.` };
 }
 
+/** PRD: the admin can remove members. There is one admin, so the admin removing themselves would orphan the household. */
 export function removeMember(household: Household, actorId: string, userId: string): Household {
-  void actorId;
-  void userId;
-  return household;
+  requireRole(household, actorId, "admin");
+  const target = requireRole(household, userId, "roommate");
+  if (target.role === "admin") {
+    throw new DomainError("LAST_ADMIN", "The admin cannot be removed; the household would have no admin.");
+  }
+  return { ...household, members: household.members.filter((m) => m.userId !== userId) };
 }
