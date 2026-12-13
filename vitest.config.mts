@@ -32,7 +32,15 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/lib/**/*.ts", "src/server/**/*.ts", "src/components/**/*.tsx"],
-      exclude: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/generated/**"],
+      // test-db.ts is a test helper; session/page-context/auth glue is covered by the Playwright E2E run instead.
+      exclude: [
+        "src/**/*.test.ts",
+        "src/**/*.test.tsx",
+        "src/generated/**",
+        "src/server/test-db.ts",
+        "src/server/session.ts",
+        "src/server/page-context.ts",
+      ],
       thresholds: {
         lines: 70,
         functions: 70,
