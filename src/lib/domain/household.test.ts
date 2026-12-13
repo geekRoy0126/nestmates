@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { createHousehold, householdReadiness, joinHousehold, requireRole } from "./household";
+import {
+  createHousehold,
+  householdReadiness,
+  joinHousehold,
+  removeMember,
+  requireRole,
+} from "./household";
 
 describe("createHousehold", () => {
   it("AC US1.1: the creator is the first member and the admin", () => {
@@ -62,5 +68,16 @@ describe("householdReadiness", () => {
       reason: "Invite at least 1 more roommate — a household has 2–8 members.",
     });
     expect(householdReadiness(joinHousehold(solo, "b"))).toEqual({ ready: true, reason: "2 of 8 members." });
+  });
+});
+
+describe("removeMember", () => {
+  const h = joinHousehold(joinHousehold(createHousehold("Home", "admin"), "b"), "c");
+
+  it("AC US1.8 (assumed): the admin removes a roommate; the admin cannot remove themselves (LAST_ADMIN)", () => {
+    expect(removeMember(h, "admin", "b").members.map((m) => m.userId)).toEqual(["admin", "c"]);
+    expect(() => removeMember(h, "b", "c")).toThrow(expect.objectContaining({ code: "NOT_ADMIN" }));
+    expect(() => removeMember(h, "admin", "admin")).toThrow(expect.objectContaining({ code: "LAST_ADMIN" }));
+    expect(() => removeMember(h, "admin", "zed")).toThrow(expect.objectContaining({ code: "NOT_MEMBER" }));
   });
 });
