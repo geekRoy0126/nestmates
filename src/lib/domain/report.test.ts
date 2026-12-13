@@ -1,8 +1,25 @@
 import { describe, expect, it } from "vitest";
 
-import { fairnessReport, type ReportInput } from "./report";
+import { fairnessReport, type DatedExpense, type ReportInput } from "./report";
 
 const memberIds = ["alex", "sam", "kim"];
+
+const rent: DatedExpense = {
+  id: "e-rent",
+  description: "Rent",
+  paidBy: "alex",
+  total: 300000,
+  split: { mode: "even" },
+  date: "2026-12-01",
+};
+const pizza: DatedExpense = {
+  id: "e-pizza",
+  description: "Pizza",
+  paidBy: "sam",
+  total: 3001,
+  split: { mode: "even", among: ["sam", "kim"] },
+  date: "2026-12-20",
+};
 
 function input(partial: Partial<ReportInput>): ReportInput {
   return { memberIds, month: "2026-12", completions: [], expenses: [], ...partial };
@@ -23,6 +40,15 @@ describe("fairnessReport", () => {
       ["alex", 4],
       ["sam", 0],
       ["kim", 2],
+    ]);
+  });
+
+  it("AC US8.2: paid and owed come from that month's expenses", () => {
+    const rows = fairnessReport(input({ expenses: [rent, pizza] }));
+    expect(rows.map((r) => [r.memberId, r.paid, r.owed])).toEqual([
+      ["alex", 300000, 100000],
+      ["sam", 3001, 100000 + 1501],
+      ["kim", 0, 100000 + 1500],
     ]);
   });
 });
