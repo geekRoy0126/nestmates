@@ -16,3 +16,8 @@ export function createHousehold(rawName: string, creatorId: string): Household {
   }
   return { name, members: [{ userId: creatorId, role: "admin" }] };
 }
+
+export function joinHousehold(household: Household, userId: string): Household {
+  void userId;
+  return household;
+}
