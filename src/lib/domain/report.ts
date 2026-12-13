@@ -25,15 +25,22 @@ export type ReportInput = {
 };
 
 /** US8: per member, effort done and money paid/owed. Owed reuses `splitExpense`, so it always agrees with US6. */
-export function fairnessReport({ memberIds, completions, expenses }: ReportInput): ReportRow[] {
+/** ISO dates sort and prefix-match as strings, so "in month" is a prefix check — no Date objects, no time zones. */
+function inMonth(isoDate: string, month: string): boolean {
+  return isoDate.startsWith(`${month}-`);
+}
+
+export function fairnessReport({ memberIds, month, completions, expenses }: ReportInput): ReportRow[] {
   const rows = new Map<string, ReportRow>(
     memberIds.map((memberId) => [memberId, { memberId, effortPoints: 0, effortShare: 0, paid: 0, owed: 0 }]),
   );
   for (const c of completions) {
+    if (!inMonth(c.doneOn, month)) continue;
     const row = rows.get(c.memberId);
     if (row) row.effortPoints += c.weight;
   }
   for (const e of expenses) {
+    if (!inMonth(e.date, month)) continue;
     const payer = rows.get(e.paidBy);
     if (payer) payer.paid += e.total;
     for (const [id, part] of Object.entries(splitExpense(e, memberIds))) {
