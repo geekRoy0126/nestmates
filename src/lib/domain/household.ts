@@ -31,9 +31,15 @@ export function joinHousehold(household: Household, userId: string): Household {
   return { ...household, members: [...household.members, { userId, role: "roommate" }] };
 }
 
+/**
+ * Authorization rule for every server action (OWASP A01): the caller must belong to *this* household, and admin-only
+ * actions need the admin role here — a user's role elsewhere is irrelevant because roles are per household.
+ */
 export function requireRole(household: Household, userId: string, role: Role): Membership {
-  void household;
-  void userId;
-  void role;
-  throw new Error("not implemented");
+  const membership = household.members.find((m) => m.userId === userId);
+  if (!membership) throw new DomainError("NOT_MEMBER", "You are not a member of this household.");
+  if (role === "admin" && membership.role !== "admin") {
+    throw new DomainError("NOT_ADMIN", "Only the household admin can do this.");
+  }
+  return membership;
 }
