@@ -94,4 +94,14 @@ describe("fairnessReport", () => {
     // 66.7 / 0 / 33.3 → whole percents that still add up to 100 (leftover point to the largest remainder).
     expect(rows.map((r) => r.effortShare)).toEqual([67, 0, 33]);
   });
+
+  it("AC US8.7 (assumed): a completion or payer outside the household is rejected (UNKNOWN_MEMBER), as in US6", () => {
+    const stranger = [{ memberId: "zed", weight: 1, doneOn: "2026-12-01" }];
+    expect(() => fairnessReport(input({ completions: stranger }))).toThrow(
+      expect.objectContaining({ code: "UNKNOWN_MEMBER" }),
+    );
+    expect(() => fairnessReport(input({ expenses: [{ ...rent, paidBy: "zed" }] }))).toThrow(
+      expect.objectContaining({ code: "UNKNOWN_MEMBER" }),
+    );
+  });
 });
