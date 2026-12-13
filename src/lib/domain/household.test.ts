@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createHousehold } from "./household";
+import { createHousehold, joinHousehold } from "./household";
 
 describe("createHousehold", () => {
   it("AC US1.1: the creator is the first member and the admin", () => {
@@ -14,5 +14,16 @@ describe("createHousehold validation", () => {
     expect(() => createHousehold("   ", "u1")).toThrow(expect.objectContaining({ code: "INVALID_NAME" }));
     expect(() => createHousehold("x".repeat(61), "u1")).toThrow(expect.objectContaining({ code: "INVALID_NAME" }));
     expect(createHousehold("x".repeat(60), "u1").name).toHaveLength(60);
+  });
+});
+
+describe("joinHousehold", () => {
+  it("AC US1.3: joining adds the user as a roommate at the end of join order", () => {
+    const h = joinHousehold(joinHousehold(createHousehold("Home", "a"), "b"), "c");
+    expect(h.members).toEqual([
+      { userId: "a", role: "admin" },
+      { userId: "b", role: "roommate" },
+      { userId: "c", role: "roommate" },
+    ]);
   });
 });
