@@ -110,4 +110,23 @@ describe("money service (US5–US8, integration)", () => {
       ["Kim", 0, 0, 0, 3000],
     ]);
   });
+
+  it("settle-up payments move balances but are not spending in the fairness report (US8)", async () => {
+    const { id, alex, sam } = await household();
+    await addExpenseAs(db, sam.id, id, {
+      description: "Power",
+      paidById: sam.id,
+      totalCents: 9000,
+      date: "2026-12-10",
+      split: { mode: "even" },
+    });
+    await recordPaymentAs(db, alex.id, id, { toId: sam.id, amountCents: 3000, date: "2026-12-11" });
+    expect((await getLedgerAs(db, alex.id, id)).balances[alex.id].balance).toBe(0);
+    const rows = await reportAs(db, alex.id, id, "2026-12");
+    expect(rows.map((r) => [r.name, r.paid, r.owed])).toEqual([
+      ["Alex", 0, 3000],
+      ["Sam", 9000, 3000],
+      ["Kim", 0, 3000],
+    ]);
+  });
 });
