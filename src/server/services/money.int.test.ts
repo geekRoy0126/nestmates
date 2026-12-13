@@ -48,8 +48,9 @@ describe("money service (US5–US8, integration)", () => {
     await expect(
       addExpenseAs(db, alex.id, id, { ...base, split: { mode: "even", among: [outsider.id] } }),
     ).rejects.toMatchObject({ code: "UNKNOWN_MEMBER" });
-    await expect(addExpenseAs(db, alex.id, id, { ...base, paidById: outsider.id, split: { mode: "even" } })).rejects
-      .toMatchObject({ code: "UNKNOWN_MEMBER" });
+    await expect(
+      addExpenseAs(db, alex.id, id, { ...base, paidById: outsider.id, split: { mode: "even" } }),
+    ).rejects.toMatchObject({ code: "UNKNOWN_MEMBER" });
     await expect(
       addExpenseAs(db, alex.id, id, { ...base, split: { mode: "exact", amounts: { [alex.id]: 100 } } }),
     ).rejects.toMatchObject({ code: "EXACT_MISMATCH" });
