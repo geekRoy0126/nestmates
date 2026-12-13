@@ -65,6 +65,8 @@ export function ExpenseForm({ householdId, members, me }: { householdId: string;
                 <label className="flex items-center gap-2">
                   <span className="w-24 truncate">{m.name}</span>
                   <input
+                    // Keyed by mode so switching modes gives a fresh input instead of reusing the old value.
+                    key={mode}
                     name={`${mode === "shares" ? "share" : "exact"}:${m.id}`}
                     inputMode={mode === "shares" ? "numeric" : "decimal"}
                     defaultValue={mode === "shares" ? "1" : ""}
