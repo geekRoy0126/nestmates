@@ -22,6 +22,9 @@ export function createHousehold(rawName: string, creatorId: string): Household {
 
 /** US1: whoever opens the invite link joins as a roommate, last in join order. */
 export function joinHousehold(household: Household, userId: string): Household {
+  if (household.members.some((m) => m.userId === userId)) {
+    throw new DomainError("DUPLICATE_MEMBER", "You are already a member of this household.");
+  }
   if (household.members.length >= MAX_MEMBERS) {
     throw new DomainError("TOO_MANY_MEMBERS", `A household has at most ${MAX_MEMBERS} members.`);
   }
