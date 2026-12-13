@@ -1,6 +1,6 @@
 import type { Expense } from "./balances";
 import { DomainError } from "./errors";
-import { splitExpense } from "./split";
+import { splitExpense, splitShares } from "./split";
 import type { Cents } from "./types";
 
 /** One chore marked done (US4) — its weight is the chore's effort points (US2). */
@@ -51,6 +51,13 @@ export function fairnessReport({ memberIds, month, completions, expenses }: Repo
       const row = rows.get(id);
       if (row) row.owed += part;
     }
+  }
+  // Same largest-remainder rule as money (US5): whole percents that add up to exactly 100.
+  const doers = Object.fromEntries(
+    [...rows.values()].filter((r) => r.effortPoints > 0).map((r) => [r.memberId, r.effortPoints]),
+  );
+  if (Object.keys(doers).length > 0) {
+    for (const [id, share] of Object.entries(splitShares(100, doers))) rows.get(id)!.effortShare = share;
   }
   return [...rows.values()];
 }
