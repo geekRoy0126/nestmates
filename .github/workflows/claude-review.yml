@@ -1,0 +1,46 @@
+# AI PR review: Claude reviews every PR with the C.L.E.A.R. framework (Context, Logic, Edge cases, Architecture,
+# Risk/security) and posts one review comment. It is the "reviewer" half of our writer/reviewer pattern; a human
+# partner still approves before merge.
+name: Claude PR review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  id-token: write
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            You are the reviewer in a writer/reviewer pair. Read CLAUDE.md first (it imports docs/PRD.md,
+            docs/security.md and docs/definition-of-done.md) and review this PR's diff against it.
+
+            Structure the review with the C.L.E.A.R. headings, each with concrete file:line findings or "No issues":
+            - **Context** — does the PR do what its linked issue / PRD acceptance criteria ask? Is the AI-disclosure
+              block in the PR description filled in?
+            - **Logic** — correctness, especially integer-cents money math and deterministic tie-breaks.
+            - **Edge cases** — empty households, 8-member limit, away members, rounding leftovers, missing tests.
+            - **Architecture** — pure domain in src/lib/domain, I/O at the edges, services call domain rules
+              rather than re-implementing them.
+            - **Risk** — OWASP Top 10: authorization via requireRole on every server action, Zod at boundaries,
+              no secrets, no open redirects.
+            End with a verdict: "Approve", "Comment" or "Request changes" (advisory; a human approves).
+            Post it as a single PR comment with `gh pr comment`. Use inline comments only for blocking issues.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Grep,Glob"

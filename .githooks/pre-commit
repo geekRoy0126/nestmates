@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+# Pre-commit secrets gate (security gate 1). Enabled by `npm install` (the "prepare" script sets core.hooksPath).
+# Blocks the commit if gitleaks finds a secret in the staged changes. Fail-closed: no gitleaks, no commit.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so staged changes cannot be checked for secrets." >&2
+  echo "Install it (brew install gitleaks | scoop install gitleaks | https://github.com/gitleaks/gitleaks/releases)" >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --config .gitleaks.toml --verbose
