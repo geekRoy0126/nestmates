@@ -30,3 +30,10 @@ export function joinHousehold(household: Household, userId: string): Household {
   }
   return { ...household, members: [...household.members, { userId, role: "roommate" }] };
 }
+
+export function requireRole(household: Household, userId: string, role: Role): Membership {
+  void household;
+  void userId;
+  void role;
+  throw new Error("not implemented");
+}

@@ -15,7 +15,11 @@ export type DomainErrorCode =
   | "UNKNOWN_CHORE"
   | "NOT_SWAP_TARGET"
   | "SWAP_NOT_PENDING"
-  | "ALREADY_DONE";
+  | "ALREADY_DONE"
+  | "NOT_MEMBER"
+  | "NOT_ADMIN"
+  | "LAST_ADMIN"
+  | "INVALID_MONTH";
 
 /** Thrown by domain functions for invalid input; the UI maps `code` to a message (CLAUDE.md decision 4). */
 export class DomainError extends Error {
