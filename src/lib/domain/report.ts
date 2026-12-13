@@ -23,7 +23,14 @@ export type ReportInput = {
   expenses: readonly DatedExpense[];
 };
 
-export function fairnessReport(input: ReportInput): ReportRow[] {
-  void input;
-  throw new Error("not implemented");
+export function fairnessReport({ memberIds, completions }: ReportInput): ReportRow[] {
+  const effort = new Map(memberIds.map((id) => [id, 0]));
+  for (const c of completions) effort.set(c.memberId, (effort.get(c.memberId) ?? 0) + c.weight);
+  return memberIds.map((memberId) => ({
+    memberId,
+    effortPoints: effort.get(memberId) ?? 0,
+    effortShare: 0,
+    paid: 0,
+    owed: 0,
+  }));
 }
