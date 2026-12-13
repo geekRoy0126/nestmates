@@ -61,6 +61,20 @@ describe("verifyCredentials (SEC1, integration)", () => {
     expect(unknown).toEqual(known);
   });
 
+  it("AC SEC1.5 (assumed): a burst of parallel guesses gets at most 5 password checks", async () => {
+    const burst = await Promise.all(
+      Array.from({ length: 20 }, (_, i) => verifyCredentials(db, "sam@test.local", `guess number ${i}`, NOW)),
+    );
+    expect(burst.filter((r) => !r.ok && r.reason === "invalid")).toHaveLength(5);
+    expect(burst.filter((r) => !r.ok && r.reason === "rate_limited")).toHaveLength(15);
+  });
+
+  it("AC SEC1.6 (assumed): failures older than the window are pruned, and over-long emails are not stored", async () => {
+    await db.signInFailure.create({ data: { email: "old@test.local", at: new Date(NOW - 60 * MIN) } });
+    await verifyCredentials(db, `${"a".repeat(250)}@test.local`, "wrong password!", NOW);
+    expect(await db.signInFailure.count()).toBe(0);
+  });
+
   it("AC SEC1.4 (assumed): email is trimmed and lower-cased before counting", async () => {
     await failTimes("  SAM@test.local ", 3);
     await failTimes("Sam@Test.Local", 2, NOW + 5000);
