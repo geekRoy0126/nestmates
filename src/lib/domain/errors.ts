@@ -19,7 +19,9 @@ export type DomainErrorCode =
   | "NOT_MEMBER"
   | "NOT_ADMIN"
   | "LAST_ADMIN"
-  | "INVALID_MONTH";
+  | "INVALID_MONTH"
+  | "INVALID_INVITE"
+  | "INVALID_DATE";
 
 /** Thrown by domain functions for invalid input; the UI maps `code` to a message (CLAUDE.md decision 4). */
 export class DomainError extends Error {
