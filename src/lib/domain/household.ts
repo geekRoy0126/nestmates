@@ -43,3 +43,8 @@ export function requireRole(household: Household, userId: string, role: Role): M
   }
   return membership;
 }
+
+export function householdReadiness(household: Household): { ready: boolean; reason: string } {
+  void household;
+  throw new Error("not implemented");
+}
