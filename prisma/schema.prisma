@@ -1,0 +1,132 @@
+// Nestmates data model. Business rules live in src/lib/domain; this file only stores facts.
+// Money is integer cents (CLAUDE.md decision 2); dates the domain compares are ISO "YYYY-MM-DD" strings.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  admin
+  roommate
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  memberships  Membership[]
+}
+
+model Household {
+  id          String          @id @default(cuid())
+  name        String
+  /// Unguessable invite secret (crypto.randomBytes); rotating it revokes old links.
+  inviteToken String          @unique
+  createdAt   DateTime        @default(now())
+  members     Membership[]
+  chores      Chore[]
+  assignments ChoreAssignment[]
+  away        AwayWeek[]
+  swaps       SwapRequest[]
+  expenses    Expense[]
+}
+
+model Membership {
+  id          String    @id @default(cuid())
+  /// Join order is the domain's tie-break order (decision 3), so it is an explicit, monotonic number.
+  joinOrder   Int       @default(autoincrement())
+  role        Role
+  householdId String
+  userId      String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt    DateTime  @default(now())
+
+  @@unique([householdId, userId])
+  @@index([userId])
+}
+
+model Chore {
+  id          String            @id @default(cuid())
+  householdId String
+  name        String
+  weight      Int
+  createdAt   DateTime          @default(now())
+  archived    Boolean           @default(false)
+  household   Household         @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  assignments ChoreAssignment[]
+
+  @@index([householdId])
+}
+
+/// One week's schedule row, produced by assignWeek (US3) and kept so cumulative points survive.
+model ChoreAssignment {
+  id          String    @id @default(cuid())
+  householdId String
+  weekStart   String
+  choreId     String
+  userId      String?
+  weight      Int
+  reason      String
+  done        Boolean   @default(false)
+  doneOn      String?
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  chore       Chore     @relation(fields: [choreId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, weekStart, choreId])
+}
+
+model AwayWeek {
+  id          String    @id @default(cuid())
+  householdId String
+  userId      String
+  weekStart   String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, userId, weekStart])
+}
+
+enum SwapStatus {
+  pending
+  accepted
+}
+
+model SwapRequest {
+  id            String     @id @default(cuid())
+  householdId   String
+  weekStart     String
+  requesterId   String
+  choreId       String
+  targetId      String
+  targetChoreId String
+  status        SwapStatus @default(pending)
+  createdAt     DateTime   @default(now())
+  household     Household  @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, weekStart])
+}
+
+model Expense {
+  id          String    @id @default(cuid())
+  householdId String
+  description String
+  paidById    String
+  totalCents  Int
+  date        String
+  /// SplitRule from src/lib/domain/split.ts, validated with Zod on every read and write.
+  split       Json
+  /// A settle-up payment (US7): moves balances, but is not household spending in the US8 report.
+  isPayment   Boolean   @default(false)
+  createdById String
+  createdAt   DateTime  @default(now())
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, date])
+}
