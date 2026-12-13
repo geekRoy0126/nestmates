@@ -7,6 +7,8 @@ export function contentSecurityPolicy({ dev }: { dev: boolean }): string {
     "default-src": ["'self'"],
     // Next.js inlines its bootstrap script; React needs eval only for dev-time error stacks.
     "script-src": ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : [])],
+    // React never renders inline handlers, so injected onerror=/onclick= attributes can be refused outright.
+    "script-src-attr": ["'none'"],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "blob:", "data:"],
     "font-src": ["'self'"],
