@@ -5,7 +5,7 @@ argument-hint: <story id, e.g. US4> [domain-only]
 allowed-tools: Read, Glob, Grep, Edit, Write, Bash(npx vitest run:*), Bash(npm test), Bash(npm run typecheck), Bash(npm run lint), Bash(npm run test:coverage), Bash(npm run build), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), mcp__playwright
 ---
 
-# /tdd-story — implement a PRD user story test-first (v2)
+# /tdd-story — implement a PRD user story test-first (v2.3)
 
 Story to implement: **$ARGUMENTS**  (if the second word is `domain-only`, skip step 5)
 
@@ -67,12 +67,29 @@ Invariants (totals add up, balances sum to 0, nothing dropped) get a fast-check 
 `npm test`, `npm run typecheck`, `npm run lint`, `npm run test:coverage` (domain thresholds 90/90/85) must all pass.
 If coverage fails, add the missing test as a new red/green cycle; never lower a threshold.
 
+## 4b. Persistence slice (v2.3 — skip for `domain-only`)
+
+Since Prisma is wired, a story is not usable until the service layer stores it.
+- Service function in `src/server/services/<area>.ts`, signature `(db, actorId, householdId, input)`. First line:
+  `loadAs(db, actorId, householdId, role)` — the authorization rule is reused, never re-written.
+- Red first in `src/server/services/<area>.int.test.ts` against `DATABASE_URL_TEST` (stub that throws
+  `not implemented`, same "red for the right reason" rule). If `DATABASE_URL_TEST` is not set, say so and stop this
+  step — don't mock the database.
+- Include one **authorization test** per service function: a non-member gets `NOT_MEMBER`, and a roommate gets
+  `NOT_ADMIN` for admin-only work (Definition of Done, security ACs).
+- Schema change: edit `prisma/schema.prisma`, `npx prisma migrate dev --name <slug>`, then `npx prisma generate`
+  (migrate dev does not regenerate the client in Prisma 7). Never edit an applied migration (a hook blocks it).
+- Server action in `src/server/actions.ts`: `requireUser()`, Zod for every field, call the service inside `run()`.
+
 ## 5. UI slice (skip for `domain-only` or a story with nothing to show)
 
-- A client component in `src/components/` that calls the domain function and shows its `reason`/line items; a page
-  under `src/app/` stays static (see CLAUDE.md "Do"). Link it from `src/app/page.tsx` if it is a new page.
+- Server pages read the session only inside a component wrapped in `<Suspense>` (`householdPage(params)`); client
+  components get plain data and call server actions through `ActionForm`. Show the domain's `reason`/line items.
 - Test-first with Testing Library: query by role/label, one behaviour per test, same red → green commits.
-- `npm run build` must list the route as `○ (Static)`.
+- `npm run build` must list every page as `○` or `◐`.
+- If the story changes a user journey, extend `e2e/household-journey.spec.ts`. Scope Playwright queries to the
+  visible form/region (`page.getByRole("form", { name: "Add expense" }).getByLabel(...)`): Next.js keeps the previous
+  route mounted but hidden, so a bare `getByLabel` matches twice (v2.3 — found while writing the first E2E).
 - **Browser check (if the `playwright` MCP server is connected):** probe the app with
   `mcp__playwright__browser_navigate` to `http://localhost:3000/<route>` itself — **not** `curl`/`wget`, which
   `.claude/settings.json` denies. If navigation fails, the dev server is not running: say so in the report, don't
@@ -93,5 +110,8 @@ If coverage fails, add the missing test as a new red/green cycle; never lower a 
 - Write files with the Write/Edit tools — never `cat > file <<EOF`, `python -` or `sed -i` (they are blocked by the
   permission rules and mangle UTF-8 on Windows).
 - Stage files by path. Never `git add -A`, `git add .` or `git add src`.
+- Stage in one command, commit in the next. The `tdd-commit-guard` hook runs before the whole Bash command and checks
+  what is *already* staged, so `git add t.test.ts && git commit -m "test(red)…"` is blocked (v2.3). If the hook blocks
+  a commit, read its output — it ran your staged tests — and fix the test, don't reword the label.
 - Never weaken, skip or delete a failing test; never edit a test in a green commit.
 - No `Co-Authored-By` or other AI attribution in commits. Never push.
