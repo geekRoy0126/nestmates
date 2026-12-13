@@ -36,6 +36,14 @@ describe("contentSecurityPolicy (SEC2)", () => {
     expect(prod().get("frame-ancestors")).toEqual(["'none'"]);
   });
 
+  it("AC SEC2.1: inline event-handler attributes (onerror=…) are refused even though inline <script> is allowed", () => {
+    // security-reviewer finding 1: 'unsafe-inline' would otherwise also allow injected onerror/onclick attributes.
+    expect(prod().get("script-src-attr")).toEqual(["'none'"]);
+    // Deliberate: Next.js inlines its bootstrap script and styles; nonces are incompatible with PPR (see the plan).
+    expect(prod().get("script-src")).toContain("'unsafe-inline'");
+    expect(prod().get("style-src")).toContain("'unsafe-inline'");
+  });
+
   it("AC SEC2.3 (assumed): 'unsafe-eval' only in development", () => {
     expect(prod().get("script-src")).not.toContain("'unsafe-eval'");
     expect(directives(contentSecurityPolicy({ dev: true })).get("script-src")).toContain("'unsafe-eval'");
