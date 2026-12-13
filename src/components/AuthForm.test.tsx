@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 const actions = vi.hoisted(() => ({
-  signInAction: vi.fn(async () => ({ error: "Wrong email or password." })),
-  signUpAction: vi.fn(async () => undefined),
+  signInAction: vi.fn(async (_state: unknown, _form: FormData) => ({ error: "Wrong email or password." })),
+  signUpAction: vi.fn(async (_state: unknown, _form: FormData) => undefined),
 }));
 vi.mock("@/server/actions", () => actions);
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("next=/join/tok") }));
@@ -18,7 +18,7 @@ describe("AuthForm", () => {
     await userEvent.type(screen.getByLabelText("Password"), "nope");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Wrong email or password.");
-    expect(Object.fromEntries(actions.signInAction.mock.calls[0][1] as unknown as FormData)).toMatchObject({
+    expect(Object.fromEntries(actions.signInAction.mock.calls[0][1])).toMatchObject({
       next: "/join/tok",
     });
     expect(screen.getByRole("link", { name: "Create an account" })).toHaveAttribute(

@@ -2,7 +2,9 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
-const addExpenseAction = vi.hoisted(() => vi.fn(async () => ({ ok: "Expense added." })));
+const addExpenseAction = vi.hoisted(() =>
+  vi.fn(async (_state: unknown, _form: FormData) => ({ ok: "Expense added." })),
+);
 vi.mock("@/server/actions", () => ({ addExpenseAction }));
 
 const { ExpenseForm } = await import("./ExpenseForm");
@@ -31,7 +33,7 @@ describe("ExpenseForm (US5)", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add expense" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("Expense added.");
-    const form = addExpenseAction.mock.calls[0][1] as unknown as FormData;
+    const form = addExpenseAction.mock.calls[0][1];
     expect(Object.fromEntries(form)).toMatchObject({
       householdId: "h",
       memberIds: '["a","s"]',
