@@ -121,3 +121,13 @@ export async function rotateInviteAs(db: Db, actorId: string, householdId: strin
   await loadAs(db, actorId, householdId, "admin");
   await db.household.update({ where: { id: householdId }, data: { inviteToken: newInviteToken() } });
 }
+
+/** What the join page shows before the user commits: name and size only, never the member list. */
+export async function peekInvite(db: Db, token: string): Promise<{ name: string; memberCount: number } | null> {
+  if (token.length < 16 || token.length > 64) return null;
+  const row = await db.household.findUnique({
+    where: { inviteToken: token },
+    select: { name: true, _count: { select: { members: true } } },
+  });
+  return row ? { name: row.name, memberCount: row._count.members } : null;
+}
