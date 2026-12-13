@@ -81,4 +81,17 @@ describe("fairnessReport", () => {
       expect(() => fairnessReport(input({ month }))).toThrow(expect.objectContaining({ code: "INVALID_MONTH" }));
     }
   });
+
+  it("AC US8.6 (assumed): each row says its share of the month's effort as a whole percent", () => {
+    const rows = fairnessReport(
+      input({
+        completions: [
+          { memberId: "alex", weight: 4, doneOn: "2026-12-01" },
+          { memberId: "kim", weight: 2, doneOn: "2026-12-02" },
+        ],
+      }),
+    );
+    // 66.7 / 0 / 33.3 → whole percents that still add up to 100 (leftover point to the largest remainder).
+    expect(rows.map((r) => r.effortShare)).toEqual([67, 0, 33]);
+  });
 });
