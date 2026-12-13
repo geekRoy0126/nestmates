@@ -106,6 +106,33 @@ test("signed-out visitors are sent to sign in; a wrong password says so", async 
   await expect(page.getByRole("form", { name: "Sign in" }).getByRole("alert")).toHaveText("Wrong email or password.");
 });
 
+test("every page answers with the CSP header and runs without CSP violations (SEC2, OWASP A05)", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (m) => {
+    if (/Content Security Policy|Content-Security-Policy/i.test(m.text())) violations.push(m.text());
+  });
+  const visit = async (path: string) => {
+    const response = await page.goto(path);
+    const csp = response?.headers()["content-security-policy"] ?? "";
+    expect(csp, path).toContain("default-src 'self'");
+    expect(csp, path).toContain("frame-ancestors 'none'");
+    expect(csp, path).toContain("object-src 'none'");
+  };
+
+  for (const path of ["/", "/signin", "/signup", "/chores", "/ledger"]) await visit(path);
+  // A signed-in flow uses client components and server actions, which must still work under the policy (SEC2.2).
+  await visit("/signup");
+  await signUp(page, "Casey", `casey-${Date.now()}@e2e.test`);
+  await expect(page).toHaveURL(/\/households$/);
+  await page.getByLabel("Household name").filter(visible).fill("CSP House");
+  await page.getByRole("button", { name: "Create household" }).click();
+  await expect(page.getByRole("heading", { name: "CSP House" })).toBeVisible();
+  const household = new URL(page.url()).pathname;
+  for (const sub of ["", "/chores", "/money", "/admin"]) await visit(`${household}${sub}`);
+  await expect(page.getByRole("form", { name: "Add chore" })).toBeVisible();
+  expect(violations).toEqual([]);
+});
+
 test("landing page works on a phone without horizontal scroll @mobile", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
