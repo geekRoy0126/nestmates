@@ -1,0 +1,15 @@
+# Gitleaks config: default rules plus a narrow allowlist for values that are fake by construction.
+title = "nestmates"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented non-secrets"
+paths = [
+  '''package-lock\.json''', # integrity hashes look like keys
+]
+regexes = [
+  '''ci-only-not-a-secret''',
+  '''local-dev-only-not-a-real-secret''',
+]
