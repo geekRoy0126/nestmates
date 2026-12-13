@@ -8,6 +8,11 @@ export type SignInDecision = { allowed: true } | { allowed: false; retryAfterMs:
  * May this email try to sign in at `now`? `failureTimes` are the epoch-ms times of earlier failed attempts for the
  * email (any order). The clock is passed in so the rule stays pure (CLAUDE.md decision 3).
  */
-export function signInDecision(_failureTimes: readonly number[], _now: number): SignInDecision {
-  throw new Error("not implemented");
+export function signInDecision(failureTimes: readonly number[], now: number): SignInDecision {
+  const recent = failureTimes.filter((t) => t <= now && now - t < WINDOW_MS).sort((a, b) => a - b);
+  if (recent.length < MAX_FAILURES) return { allowed: true };
+  // Allowed again once fewer than MAX_FAILURES remain in the window, i.e. when this failure ages out.
+  const unblocksAt = recent[recent.length - MAX_FAILURES]! + WINDOW_MS;
+  const retryAfterMs = unblocksAt - now;
+  return { allowed: false, retryAfterMs, reason: "" };
 }
