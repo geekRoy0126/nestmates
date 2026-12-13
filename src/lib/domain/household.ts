@@ -56,3 +56,9 @@ export function householdReadiness(household: Household): { ready: boolean; reas
   }
   return { ready: true, reason: `${count} of ${MAX_MEMBERS} members.` };
 }
+
+export function removeMember(household: Household, actorId: string, userId: string): Household {
+  void actorId;
+  void userId;
+  return household;
+}
