@@ -31,6 +31,12 @@ function inMonth(isoDate: string, month: string): boolean {
   return isoDate.startsWith(`${month}-`);
 }
 
+function rowOf(rows: Map<string, ReportRow>, memberId: string): ReportRow {
+  const row = rows.get(memberId);
+  if (!row) throw new DomainError("UNKNOWN_MEMBER", `${memberId} is not in the household.`);
+  return row;
+}
+
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export function fairnessReport({ memberIds, month, completions, expenses }: ReportInput): ReportRow[] {
@@ -40,24 +46,20 @@ export function fairnessReport({ memberIds, month, completions, expenses }: Repo
   );
   for (const c of completions) {
     if (!inMonth(c.doneOn, month)) continue;
-    const row = rows.get(c.memberId);
-    if (row) row.effortPoints += c.weight;
+    rowOf(rows, c.memberId).effortPoints += c.weight;
   }
   for (const e of expenses) {
     if (!inMonth(e.date, month)) continue;
-    const payer = rows.get(e.paidBy);
-    if (payer) payer.paid += e.total;
-    for (const [id, part] of Object.entries(splitExpense(e, memberIds))) {
-      const row = rows.get(id);
-      if (row) row.owed += part;
-    }
+    rowOf(rows, e.paidBy).paid += e.total;
+    // splitExpense already rejects participants outside memberIds (US5.4).
+    for (const [id, part] of Object.entries(splitExpense(e, memberIds))) rowOf(rows, id).owed += part;
   }
   // Same largest-remainder rule as money (US5): whole percents that add up to exactly 100.
   const doers = Object.fromEntries(
     [...rows.values()].filter((r) => r.effortPoints > 0).map((r) => [r.memberId, r.effortPoints]),
   );
   if (Object.keys(doers).length > 0) {
-    for (const [id, share] of Object.entries(splitShares(100, doers))) rows.get(id)!.effortShare = share;
+    for (const [id, share] of Object.entries(splitShares(100, doers))) rowOf(rows, id).effortShare = share;
   }
   return [...rows.values()];
 }
