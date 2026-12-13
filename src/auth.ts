@@ -1,17 +1,19 @@
-import bcrypt from "bcryptjs";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { z } from "zod";
 
 import { getDb } from "@/server/db";
+import { verifyCredentials } from "@/server/services/sign-in";
 
-const credentialsSchema = z.object({
-  email: z.string().trim().toLowerCase().email(),
-  password: z.string().min(1).max(200),
-});
-
-// A precomputed hash so unknown emails take as long as wrong passwords (no user enumeration by timing, OWASP A07).
-const DUMMY_HASH = "$2b$12$JYzbbPoWeVVoCE77oWU7oO.2HJGsLMuYHc3ANp8BaHkx.dPwTQhze";
+/**
+ * Auth.js turns a thrown CredentialsSignin into an AuthError whose `code` reaches the server action. The code carries
+ * only the wait in minutes, never whether the account exists (SEC1.3).
+ */
+class RateLimited extends CredentialsSignin {
+  constructor(minutes: number) {
+    super();
+    this.code = `rate_limited:${minutes}`;
+  }
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 14 },
@@ -20,12 +22,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       credentials: { email: { label: "Email" }, password: { label: "Password", type: "password" } },
       async authorize(raw) {
-        const parsed = credentialsSchema.safeParse(raw);
-        if (!parsed.success) throw new CredentialsSignin();
-        const user = await getDb().user.findUnique({ where: { email: parsed.data.email } });
-        const ok = await bcrypt.compare(parsed.data.password, user?.passwordHash ?? DUMMY_HASH);
-        if (!user || !ok) throw new CredentialsSignin();
-        return { id: user.id, name: user.name, email: user.email };
+        const result = await verifyCredentials(getDb(), raw?.email, raw?.password, Date.now());
+        if (result.ok) return result.user;
+        if (result.reason === "rate_limited") throw new RateLimited(Math.ceil(result.retryAfterMs / 60_000));
+        throw new CredentialsSignin();
       },
     }),
   ],

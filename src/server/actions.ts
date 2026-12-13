@@ -9,6 +9,7 @@ import { z } from "zod";
 import { signIn, signOut } from "@/auth";
 import { weekStartOf } from "@/lib/dates";
 import { DomainError } from "@/lib/domain/errors";
+import { retryMessage } from "@/lib/domain/rate-limit";
 import { parseCents } from "@/lib/money";
 import { isoDateSchema, type ExpenseInput } from "@/lib/validation";
 
@@ -71,9 +72,15 @@ export async function signInAction(_: FormState, form: FormData): Promise<FormSt
       redirectTo: safeNext(form.get("next")),
     });
   } catch (e) {
-    if (e instanceof AuthError) return { error: "Wrong email or password." };
+    if (e instanceof AuthError) return { error: signInErrorMessage((e as { code?: unknown }).code) };
     throw e; // includes the redirect thrown on success
   }
+}
+
+/** SEC1: a rate-limited attempt says how long to wait; every other failure gets one message (no enumeration). */
+function signInErrorMessage(code: unknown): string {
+  const minutes = typeof code === "string" ? /^rate_limited:(\d{1,3})$/.exec(code)?.[1] : undefined;
+  return minutes ? retryMessage(Number(minutes)) : "Wrong email or password.";
 }
 
 export async function signOutAction(): Promise<void> {
