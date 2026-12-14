@@ -17,7 +17,7 @@ household's data (IDOR) or taking over an account.
 | **A02 Cryptographic failures** | Weak password storage; guessable invites | bcrypt cost 12; invite tokens = 192 bits from `crypto.randomBytes`, rotatable; JWT sessions signed with `AUTH_SECRET` (env only); HSTS header | `src/auth.ts`, `households.ts#newInviteToken`, `next.config.ts` |
 | **A03 Injection** | SQL injection, XSS | Prisma parameterised queries only (one `$executeRawUnsafe` with a constant string, in the test helper); React escaping, no `dangerouslySetInnerHTML`; Zod on every `FormData` field and on the `Expense.split` JSON column | `src/server/actions.ts`, `src/lib/validation.ts`; CodeQL `security-extended` |
 | **A04 Insecure design** | Rules enforced only in UI | All rules in the pure domain, re-checked on the server for every write; UI hiding a button is never the control | `src/lib/domain/*` |
-| **A05 Security misconfiguration** | Clickjacking, MIME sniffing, verbose errors | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS, no `X-Powered-By`; **Content-Security-Policy** (self-only, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`); users only see `DomainError` messages | `next.config.ts`, `src/lib/csp.ts`, `actions.ts#run`; tests `AC SEC2.*`, E2E "every page answers with the CSP header" |
+| **A05 Security misconfiguration** | Clickjacking, MIME sniffing, verbose errors | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS, no `X-Powered-By`; **Content-Security-Policy** (no foreign origins, `script-src-attr 'none'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`; inline script/style still allowed, see gaps); users only see `DomainError` messages | `next.config.ts`, `src/lib/csp.ts`, `actions.ts#run`; tests `AC SEC2.*`, E2E "every page answers with the CSP header" |
 | **A06 Vulnerable components** | Known CVEs in deps | `npm audit --audit-level=high` gate in CI; `overrides` pin patched transitive versions; Dependabot-style review before upgrades (CLAUDE.md) | `.github/workflows/ci.yml`, `package.json#overrides` |
 | **A07 Identification & auth failures** | Account enumeration, brute force, open redirect after login | Same message for unknown email and wrong password, constant-time compare against a dummy hash; passwords ≥ 10 chars; `safeNext()` only allows same-site relative paths; session re-reads the user so deleted accounts are signed out | `src/auth.ts`, `actions.ts#safeNext`, `session.ts` |
 | **A08 Software & data integrity** | Tampered JSON, unreviewed code | JSON column parsed with Zod on read; branch protection + PR review (human + AI); lockfile committed, `npm ci` in CI | `money.ts#readExpenses`, PR template |
@@ -26,8 +26,9 @@ household's data (IDOR) or taking over an account.
 
 Known gaps (tracked for the next sprint): no rate limiting on sign-in (issue #10), no email verification. The CSP
 has no nonces, because nonces force dynamic rendering and are incompatible with Partial Prerendering, so `script-src`
-keeps `'unsafe-inline'` for Next.js's inline bootstrap: it blocks foreign script origins, plugins, framing and foreign form
-targets, but not an injected inline script. Next step: the experimental SRI mode, or nonces if PPR is dropped.
+and `style-src` keep `'unsafe-inline'` for Next.js's inline bootstrap and styles: the CSP blocks foreign script origins,
+injected event-handler attributes, plugins, framing and foreign form targets, but not an injected inline `<script>` —
+React escaping (A03) remains the XSS control. Next step: the experimental SRI mode, or nonces if PPR is dropped.
 
 ## Security gates (from the 8-gate pipeline)
 

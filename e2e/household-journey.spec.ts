@@ -106,7 +106,9 @@ test("signed-out visitors are sent to sign in; a wrong password says so", async 
   await expect(page.getByRole("form", { name: "Sign in" }).getByRole("alert")).toHaveText("Wrong email or password.");
 });
 
-test("every page answers with the CSP header and runs without CSP violations (SEC2, OWASP A05)", async ({ page }) => {
+test("AC SEC2.1/SEC2.2: every page answers with the CSP header and runs without CSP violations (OWASP A05)", async ({
+  page,
+}) => {
   const violations: string[] = [];
   page.on("console", (m) => {
     if (/Content Security Policy|Content-Security-Policy/i.test(m.text())) violations.push(m.text());
@@ -120,6 +122,12 @@ test("every page answers with the CSP header and runs without CSP violations (SE
   };
 
   for (const path of ["/", "/signin", "/signup", "/chores", "/ledger"]) await visit(path);
+  // Not only pages: the Auth.js API route and the 404 page carry the header too (security-reviewer finding 4).
+  const api = await page.request.get("/api/auth/csrf");
+  expect(api.headers()["content-security-policy"]).toContain("script-src-attr 'none'");
+  const missing = await page.goto("/no-such-page");
+  expect(missing?.status()).toBe(404);
+  expect(missing?.headers()["content-security-policy"]).toContain("default-src 'self'");
   // A signed-in flow uses client components and server actions, which must still work under the policy (SEC2.2).
   await visit("/signup");
   await signUp(page, "Casey", `casey-${Date.now()}@e2e.test`);
