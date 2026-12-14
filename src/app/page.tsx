@@ -51,6 +51,10 @@ export default function Home() {
           ·{" "}
           <Link href="/ledger" className="underline underline-offset-4">
             bills demo
+          </Link>{" "}
+          ·{" "}
+          <Link href="/report" className="underline underline-offset-4">
+            fairness report demo
           </Link>
         </p>
       </main>

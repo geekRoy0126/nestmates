@@ -19,7 +19,6 @@ export type DomainErrorCode =
   | "NOT_MEMBER"
   | "NOT_ADMIN"
   | "LAST_ADMIN"
-  | "INVALID_MONTH"
   | "INVALID_INVITE"
   | "INVALID_DATE"
   | "UNKNOWN_EXPENSE";

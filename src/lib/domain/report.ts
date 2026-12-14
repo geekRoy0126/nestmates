@@ -1,65 +1,115 @@
 import type { Expense } from "./balances";
 import { DomainError } from "./errors";
-import { splitExpense, splitShares } from "./split";
-import type { Cents } from "./types";
+import { splitExpense } from "./split";
+import type { Cents, Member } from "./types";
 
-/** One chore marked done (US4) — its weight is the chore's effort points (US2). */
-export type Completion = { memberId: string; weight: number; doneOn: string };
+/** A chore someone did. `weight` is copied when it's done, so later weight changes don't rewrite past months. */
+export type ChoreCompletion = {
+  choreId: string;
+  memberId: string;
+  weight: number;
+  /** ISO date, `YYYY-MM-DD`. */
+  doneOn: string;
+};
 
+/** An expense with the day it was paid (ISO `YYYY-MM-DD`). */
 export type DatedExpense = Expense & { date: string };
+
+/** One completion behind a member's points (CLAUDE.md decision 5: explainable). */
+export type ChoreLine = { choreId: string; doneOn: string; weight: number };
+
+/** One expense behind a member's paid/owed. */
+export type ExpenseLine = { expenseId: string; description: string; date: string; paid: Cents; owed: Cents };
 
 export type ReportRow = {
   memberId: string;
-  effortPoints: number;
-  /** Whole-percent share of the month's effort points (0 when nobody did anything). */
-  effortShare: number;
+  points: number;
   paid: Cents;
   owed: Cents;
+  choreLines: ChoreLine[];
+  expenseLines: ExpenseLine[];
+};
+
+export type MonthlyReport = {
+  month: string;
+  rows: ReportRow[];
 };
 
 export type ReportInput = {
-  memberIds: readonly string[];
-  /** Calendar month, "YYYY-MM". */
+  members: readonly Member[];
+  /** Calendar month, `YYYY-MM`. */
   month: string;
-  completions: readonly Completion[];
+  completions: readonly ChoreCompletion[];
   expenses: readonly DatedExpense[];
 };
 
-/** US8: per member, effort done and money paid/owed. Owed reuses `splitExpense`, so it always agrees with US6. */
-/** ISO dates sort and prefix-match as strings, so "in month" is a prefix check — no Date objects, no time zones. */
-function inMonth(isoDate: string, month: string): boolean {
-  return isoDate.startsWith(`${month}-`);
+const MONTH = /^(\d{4})-(\d{2})$/;
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function checkMonth(month: string): void {
+  const match = MONTH.exec(month);
+  const m = match ? Number(match[2]) : 0;
+  if (m < 1 || m > 12) throw new DomainError("INVALID_DATE", `"${month}" isn't a month like 2026-11.`);
 }
 
-function rowOf(rows: Map<string, ReportRow>, memberId: string): ReportRow {
-  const row = rows.get(memberId);
-  if (!row) throw new DomainError("UNKNOWN_MEMBER", `${memberId} is not in the household.`);
-  return row;
+/** A real calendar day in `YYYY-MM-DD` form. Date.UTC is pure (no clock), so determinism holds. */
+function checkDay(date: string): void {
+  const match = DAY.exec(date);
+  if (match) {
+    const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+    const parsed = new Date(Date.UTC(y, m - 1, d));
+    if (parsed.getUTCFullYear() === y && parsed.getUTCMonth() === m - 1 && parsed.getUTCDate() === d) return;
+  }
+  throw new DomainError("INVALID_DATE", `"${date}" isn't a real date like 2026-11-03.`);
 }
 
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+/** All input checks up front (US8.6), like `validate` in chores.ts, so the loops below only add things up. */
+function validate({ members, month, completions, expenses }: ReportInput): void {
+  checkMonth(month);
+  const ids = new Set(members.map((m) => m.id));
+  for (const completion of completions) {
+    checkDay(completion.doneOn);
+    if (!ids.has(completion.memberId)) {
+      throw new DomainError("UNKNOWN_MEMBER", `${completion.memberId} is not in the household.`);
+    }
+  }
+  for (const expense of expenses) {
+    checkDay(expense.date);
+    if (!ids.has(expense.paidBy)) throw new DomainError("UNKNOWN_MEMBER", `${expense.paidBy} is not in the household.`);
+  }
+}
 
-export function fairnessReport({ memberIds, month, completions, expenses }: ReportInput): ReportRow[] {
-  if (!MONTH.test(month)) throw new DomainError("INVALID_MONTH", `"${month}" is not a calendar month (YYYY-MM).`);
+/** US8: effort points done, money paid and money owed per member for one calendar month. */
+export function monthlyReport(input: ReportInput): MonthlyReport {
+  validate(input);
+  const { members, month, completions, expenses } = input;
+  const inMonth = (date: string) => date.startsWith(`${month}-`);
+  const memberIds = members.map((m) => m.id);
+  // One row per member in join order (US8.1). A Map, so ids like "constructor" are just ids.
   const rows = new Map<string, ReportRow>(
-    memberIds.map((memberId) => [memberId, { memberId, effortPoints: 0, effortShare: 0, paid: 0, owed: 0 }]),
+    memberIds.map((id) => [id, { memberId: id, points: 0, paid: 0, owed: 0, choreLines: [], expenseLines: [] }]),
   );
-  for (const c of completions) {
-    if (!inMonth(c.doneOn, month)) continue;
-    rowOf(rows, c.memberId).effortPoints += c.weight;
+
+  for (const completion of completions) {
+    const row = rows.get(completion.memberId);
+    if (!row || !inMonth(completion.doneOn)) continue;
+    row.points += completion.weight;
+    row.choreLines.push({ choreId: completion.choreId, doneOn: completion.doneOn, weight: completion.weight });
   }
-  for (const e of expenses) {
-    if (!inMonth(e.date, month)) continue;
-    rowOf(rows, e.paidBy).paid += e.total;
-    // splitExpense already rejects participants outside memberIds (US5.4).
-    for (const [id, part] of Object.entries(splitExpense(e, memberIds))) rowOf(rows, id).owed += part;
+
+  for (const expense of expenses) {
+    if (!inMonth(expense.date)) continue;
+    // The same split rules as the ledger (US5), so the report can never disagree with balances (US6).
+    const parts = new Map(Object.entries(splitExpense(expense, memberIds)));
+    for (const row of rows.values()) {
+      const paid = row.memberId === expense.paidBy ? expense.total : 0;
+      const owed = parts.get(row.memberId) ?? 0;
+      if (paid === 0 && owed === 0) continue;
+      row.paid += paid;
+      row.owed += owed;
+      row.expenseLines.push({ expenseId: expense.id, description: expense.description, date: expense.date, paid, owed });
+    }
   }
-  // Same largest-remainder rule as money (US5): whole percents that add up to exactly 100.
-  const doers = Object.fromEntries(
-    [...rows.values()].filter((r) => r.effortPoints > 0).map((r) => [r.memberId, r.effortPoints]),
-  );
-  if (Object.keys(doers).length > 0) {
-    for (const [id, share] of Object.entries(splitShares(100, doers))) rowOf(rows, id).effortShare = share;
-  }
-  return [...rows.values()];
+
+  return { month, rows: [...rows.values()] };
 }

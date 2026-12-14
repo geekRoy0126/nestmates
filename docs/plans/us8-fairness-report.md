@@ -1,34 +1,59 @@
-# Plan — US8 Monthly fairness report (admin)
-
-PRD: "Per member: effort points done, money paid, money owed, for a calendar month."
+# Plan — US8 Monthly fairness report (Qingyu's HW4 feature, in fork Julian-cheng22/nestmates)
 
 ## Context
-- Money: `splitExpense` (`split.ts`) gives each member's owed part; reused so the report and the balances can never
-  disagree.
-- Effort: a completed chore is `{ memberId, weight, doneOn }`; weight comes from `ChoreDefinition` (US2).
-- "Calendar month" is passed in as `"YYYY-MM"`; dates are ISO `"YYYY-MM-DD"` strings. No `Date.now()` in domain code
-  (decision 3), so the caller picks the month.
+Qingyu has no commits in the P3 repo yet and no push access, so this is done in a fork and offered to
+`geekRoy0126/nestmates` as a PR. It is Qingyu's own Explore → Plan → Implement → Commit + strict TDD run for HW4,
+done after the Nov 25 deadline (the commit dates will show that; the reflection will say so).
 
-## ACs
-| AC | Source | Test name | File |
-| --- | --- | --- | --- |
-| US8.1 | PRD "effort points done" | `AC US8.1: effort points are the sum of weights of chores the member completed in the month` | `report.test.ts` |
-| US8.2 | PRD "money paid, money owed" | `AC US8.2: paid and owed come from that month's expenses` | same |
-| US8.3 | PRD "for a calendar month" | `AC US8.3: chores and expenses outside the month are ignored` | same |
-| US8.4 | PRD "per member" | `AC US8.4: every member gets a row, in join order, even with nothing that month` | same |
-| US8.5 (assumed) | not in PRD | `AC US8.5 (assumed): a malformed month is rejected (INVALID_MONTH)` | same |
-| US8.6 (assumed) | decision 5 (explainable) | `AC US8.6 (assumed): each row says its share of the month's effort as a whole percent` | same |
+US8 is the only unstarted story that is pure logic and needs no DB/auth: "Per member: effort points done, money paid,
+money owed, for a calendar month" (docs/PRD.md). Its single AC line is refined below before any code.
 
-Property: Σ paid = Σ owed = Σ totals of the month's expenses; Σ effort = Σ weights of the month's completions.
+## Explore findings (Read + shell, this session)
+- `CLAUDE.md`: pure domain core in `src/lib/domain/`, integer cents, determinism, `DomainError` with codes,
+  explainable results (line items), AC ids in test names, `test(red)` / `feat(green)` / `refactor:` commits, plan
+  committed to `docs/plans/` first, **no `Co-Authored-By` trailers**, fast-check for invariants.
+- Reusable code: `splitExpense()` (`src/lib/domain/split.ts`) gives each member's owed part; `computeBalances()`
+  (`balances.ts`) gives paid − owed with lines; `Expense`, `Member`, `Chore`, `Cents` types; `DomainError` (`errors.ts`).
+  UI pattern: `src/app/ledger/page.tsx` (static page) + `src/components/LedgerSummary.tsx` (+ `formatCents`) fed from
+  `src/lib/demo/household.ts`.
+- Gaps for US8: **no dates** on expenses and **no record of chores done** (US4 isn't built). The report needs both.
 
-## Design — `src/lib/domain/report.ts`
-```ts
-type Completion = { memberId: string; weight: number; doneOn: string };
-type DatedExpense = Expense & { date: string };
-type ReportRow = { memberId; effortPoints; effortShare /* 0–100 */; paid: Cents; owed: Cents };
-fairnessReport({ memberIds, month, completions, expenses }): ReportRow[]
-```
-New code: `INVALID_MONTH`.
+## Design
+New, additive types (existing `Expense` and `computeBalances` are not changed, so Ruoyu's code and tests stay as is):
+- `DatedExpense = Expense & { date: string }` — ISO `YYYY-MM-DD`.
+- `ChoreCompletion = { choreId: string; memberId: string; weight: number; doneOn: string }` — weight copied at
+  completion time, so changing a chore's weight later doesn't rewrite past months.
 
-## UI slice
-`/h/[householdId]/report` (admin only, via `requireRole` from US1).
+`src/lib/domain/report.ts`:
+`monthlyReport({ members, month: "YYYY-MM", completions, expenses })` →
+`{ month, rows: ReportRow[] }`, `ReportRow = { memberId, points, paid, owed, choreLines, expenseLines }`.
+Only items whose date starts with `month-` count (string compare, no `Date.now()`); money via `splitExpense`.
+
+Refined ACs (added to docs/PRD.md in the plan commit):
+- US8.1 Every member gets exactly one row, in join order, even with nothing that month (all zeros).
+- US8.2 `points` = sum of weights of that member's completions dated in the month (first and last day included).
+- US8.3 `paid` = totals of expenses they paid in the month; `owed` = their split parts; `paid − owed` equals
+  `computeBalances` over the same month's expenses.
+- US8.4 Across the household, total paid = total owed (money invariant).
+- US8.5 Explainable: `choreLines` sum to `points`, `expenseLines` (paid/owed per expense) sum to `paid` and `owed`.
+- US8.6 Rejected with `DomainError`: month not `YYYY-MM`, a date that isn't a real `YYYY-MM-DD` (new code
+  `INVALID_DATE`), a completion or payer that isn't a member (`UNKNOWN_MEMBER`).
+
+UI: `src/components/FairnessReport.tsx` — table (member, points, paid, owed, net) with the lines behind each number;
+`src/app/report/page.tsx` static page with demo completions + dated expenses; link from the home page.
+
+## Commits (one cycle per AC)
+1. `docs(plan): plan US8 monthly fairness report` — this plan → `docs/plans/us8-fairness-report.md`, ACs → PRD
+2. `test(red)` US8.1+US8.2 → `feat(green)` points per member → `refactor` (if any)
+3. `test(red)` US8.3 → `feat(green)` paid/owed via `splitExpense`
+4. `test(red)` US8.5 → `feat(green)` line items
+5. `test(red)` US8.6 → `feat(green)` validation + `INVALID_DATE` → `refactor`
+6. `test:` fast-check properties for US8.3/US8.4/US8.5 (`report.property.test.ts`)
+7. `test(red)` FairnessReport renders rows and lines → `feat(green)` component → `feat(ui)` `/report` page + link
+8. `docs:` CLAUDE.md iteration from this feature; Qingyu's session log + reflection in `docs/hw4/qingyu/`
+
+## Verification
+- Each red commit: the new test fails for the right reason (output saved for the session log).
+- Before every commit: `npx vitest run <file>`, then `npm test`, `npm run typecheck`, `npm run lint`.
+- End: `npm run test:coverage` (domain thresholds), `npm run build` (`/report` stays `○ Static`), open `/report` in dev.
+- Push to the fork, open a PR to `geekRoy0126/nestmates`, ask Ruoyu to review.

@@ -110,32 +110,45 @@ async function Admin({ params, searchParams }: Props) {
             <tr>
               <th className="py-1 font-normal">Member</th>
               <th className="py-1 font-normal">Effort points</th>
-              <th className="py-1 font-normal">Share of effort</th>
               <th className="py-1 font-normal">Paid</th>
               <th className="py-1 font-normal">Owed</th>
             </tr>
           </thead>
           <tbody>
-            {report.map((r) => (
-              <tr key={r.memberId} className="border-t border-zinc-200 dark:border-zinc-800">
+            {report.rows.map((r) => (
+              <tr key={r.memberId} className="border-t border-zinc-200 align-top dark:border-zinc-800">
                 <td className="py-2 font-medium">{r.name}</td>
-                <td className="py-2">{r.effortPoints}</td>
-                <td className="py-2">
-                  <span className="inline-flex items-center gap-2">
-                    <span
-                      aria-hidden
-                      className="inline-block h-2 rounded bg-emerald-600"
-                      style={{ width: `${Math.max(r.effortShare, 2)}px` }}
-                    />
-                    {r.effortShare}%
-                  </span>
-                </td>
+                <td className="py-2">{r.points}</td>
                 <td className="py-2">{formatCents(r.paid)}</td>
                 <td className="py-2">{formatCents(r.owed)}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        {/* US8.5: every number comes with the lines behind it. */}
+        <ul className="mt-4 flex flex-col gap-2 text-sm">
+          {report.rows
+            .filter((r) => r.choreLines.length > 0 || r.expenseLines.length > 0)
+            .map((r) => (
+              <li key={r.memberId}>
+                <details>
+                  <summary className="cursor-pointer">Why — {r.name}</summary>
+                  <ul className="mt-1 list-disc pl-6 text-zinc-600 dark:text-zinc-400">
+                    {r.choreLines.map((l, i) => (
+                      <li key={`c${i}`}>
+                        {l.choreName} on {l.doneOn}: {l.weight} {l.weight === 1 ? "point" : "points"}
+                      </li>
+                    ))}
+                    {r.expenseLines.map((l) => (
+                      <li key={l.expenseId}>
+                        {l.description} ({l.date}): paid {formatCents(l.paid)}, owes {formatCents(l.owed)}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ))}
+        </ul>
       </Card>
     </div>
   );

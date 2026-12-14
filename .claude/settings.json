@@ -10,6 +10,7 @@
       "Bash(npm run build)",
       "Bash(npx vitest run:*)",
       "Bash(npx tsc --noEmit)",
+      "Bash(npx next typegen)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",

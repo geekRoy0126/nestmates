@@ -1,6 +1,6 @@
 import { computeBalances, type Balance, type Expense } from "@/lib/domain/balances";
 import { DomainError } from "@/lib/domain/errors";
-import { fairnessReport, type ReportRow } from "@/lib/domain/report";
+import { monthlyReport, type ChoreLine, type ReportRow } from "@/lib/domain/report";
 import { settleUp, type Transfer } from "@/lib/domain/settle";
 import { splitExpense, type SplitRule } from "@/lib/domain/split";
 import { expenseInputSchema, splitRuleSchema, type ExpenseInput } from "@/lib/validation";
@@ -135,27 +135,38 @@ export async function recordPaymentAs(
   );
 }
 
-export async function reportAs(
-  db: Db,
-  actorId: string,
-  householdId: string,
-  month: string,
-): Promise<(ReportRow & { name: string })[]> {
+export type ReportView = {
+  month: string;
+  rows: (Omit<ReportRow, "choreLines"> & { name: string; choreLines: (ChoreLine & { choreName: string })[] })[];
+};
+
+/** US8 for an admin: Qingyu's `monthlyReport` over stored completions and spending (settle-up payments excluded). */
+export async function reportAs(db: Db, actorId: string, householdId: string, month: string): Promise<ReportView> {
   const { household } = await loadAs(db, actorId, householdId, "admin");
-  const [expenses, done] = await Promise.all([
+  const [expenses, done, chores] = await Promise.all([
     readExpenses(db, householdId),
     db.choreAssignment.findMany({
       // The domain filters by month (and validates it); the DB only narrows to finished chores.
       where: { householdId, done: true, userId: { not: null } },
-      select: { userId: true, weight: true, doneOn: true },
+      select: { userId: true, choreId: true, weight: true, doneOn: true },
     }),
+    db.chore.findMany({ where: { householdId }, select: { id: true, name: true } }),
   ]);
   const members = ledgerMembers(household.members, expenses);
   const completions = done
     .filter((d) => members.some((m) => m.id === d.userId))
-    .map((d) => ({ memberId: d.userId!, weight: d.weight, doneOn: d.doneOn! }));
+    .map((d) => ({ choreId: d.choreId, memberId: d.userId!, weight: d.weight, doneOn: d.doneOn! }));
+  // Settle-up payments move balances but are not household spending (found in the browser, see money.int.test).
   const spending = expenses.filter((e) => !e.isPayment);
-  const rows = fairnessReport({ memberIds: members.map((m) => m.id), month, completions, expenses: spending });
+  const report = monthlyReport({ members, month, completions, expenses: spending });
   const nameOf = new Map(members.map((m) => [m.id, m.name]));
-  return rows.map((r) => ({ ...r, name: nameOf.get(r.memberId)! }));
+  const choreName = new Map(chores.map((c) => [c.id, c.name]));
+  return {
+    month: report.month,
+    rows: report.rows.map((r) => ({
+      ...r,
+      name: nameOf.get(r.memberId)!,
+      choreLines: r.choreLines.map((l) => ({ ...l, choreName: choreName.get(l.choreId) ?? "Removed chore" })),
+    })),
+  };
 }

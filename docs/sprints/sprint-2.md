@@ -8,17 +8,17 @@ public URL, with every gate in the pipeline green.
 | Item | PRD / rubric | Owner | Branch | Status (2026-12-13) |
 | --- | --- | --- | --- | --- |
 | Households, invites, roles, 2–8 members (TDD) | US1 | Ruoyu (+ Claude) | `claude/gallant-goodall-87se9o` | ✅ 20 red→green pairs this sprint |
-| Fairness report wired to the DB + admin page | US8 | Qingyu's domain (PR #1) + service by Ruoyu | — | ⚠️ two implementations exist; see below |
+| Fairness report wired to the DB + admin page | US8 | Qingyu (domain, PR #1) + Ruoyu (service, page) | PR #1 | ✅ merged |
 | PostgreSQL + Prisma + Auth.js, all pages | — | Ruoyu (+ Claude) | `feature/persistence-auth` (worktree, merged `--no-ff`) | ✅ |
 | CI/CD, security gates, hooks, sub-agents, `/ship-pr` | — | Ruoyu (+ Claude) | `feature/ci-cd` (worktree, merged `--no-ff`) | ✅ in repo; needs secrets to run deploys |
 | Vercel + Neon production deploy | — | _owner?_ | — | ⏳ `docs/deploy.md` |
 | ≥ 2 PRs with writer/reviewer + C.L.E.A.R. | — | both | — | ⏳ |
 | Blog post, video, reflections | — | both | — | ⏳ draft in `docs/blog/` |
 
-**US8 decision needed:** Qingyu's PR #1 (`monthlyReport`, strict TDD, Dec 1) and this sprint's `fairnessReport` both
-live in `src/lib/domain/report.ts`. Proposal: merge PR #1, keep Qingyu's domain function and tests, point
-`reportAs` at it, and keep the regression test that payments are not counted as expenses. _Decide together and record
-the outcome here._
+**US8 decision (2026-12-14):** Qingyu's PR #1 was merged with its history (strict TDD, Dec 1). Qingyu's
+`monthlyReport`, tests and plan replaced the second implementation (`fairnessReport`) from this sprint; `reportAs` and
+the admin page now use `monthlyReport` and show its chore/expense lines, and the regression test that settle-up
+payments are not spending was kept.
 
 ## Standups
 See [standups/](standups/) — one file per partner, written on the day.

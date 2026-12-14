@@ -85,8 +85,11 @@ test("two roommates share chores and bills, then settle up (US1–US8)", async (
   // US8 — the admin's monthly report: effort and spending (the payment is not spending).
   await page.goto(`${householdUrl}/admin`);
   const report = page.getByRole("table", { name: /Fairness report/ });
-  await expect(report.getByRole("row", { name: /Alex 3 100% \$0\.00 \$45\.01/ })).toBeVisible();
-  await expect(report.getByRole("row", { name: /Sam 0 0% \$90\.01 \$45\.00/ })).toBeVisible();
+  await expect(report.getByRole("row", { name: /Alex 3 \$0\.00 \$45\.01/ })).toBeVisible();
+  await expect(report.getByRole("row", { name: /Sam 0 \$90\.01 \$45\.00/ })).toBeVisible();
+  // US8.5: the lines behind Alex's numbers
+  await page.getByText("Why — Alex").click();
+  await expect(page.getByText(/Bathroom on \d{4}-\d{2}-\d{2}: 3 points/)).toBeVisible();
 });
 
 test("a stranger cannot open someone else's household (OWASP A01)", async ({ page }) => {

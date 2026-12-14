@@ -103,12 +103,17 @@ describe("money service (US5–US8, integration)", () => {
       split: { mode: "even" },
     });
     await expect(reportAs(db, sam.id, id, "2026-12")).rejects.toMatchObject({ code: "NOT_ADMIN" });
-    const rows = await reportAs(db, alex.id, id, "2026-12");
-    expect(rows.map((r) => [r.name, r.effortPoints, r.effortShare, r.paid, r.owed])).toEqual([
-      ["Alex", 3, 100, 0, 3000],
-      ["Sam", 0, 0, 9000, 3000],
-      ["Kim", 0, 0, 0, 3000],
+    const { rows } = await reportAs(db, alex.id, id, "2026-12");
+    expect(rows.map((r) => [r.name, r.points, r.paid, r.owed])).toEqual([
+      ["Alex", 3, 0, 3000],
+      ["Sam", 0, 9000, 3000],
+      ["Kim", 0, 0, 3000],
     ]);
+    // US8.5: the lines behind the numbers, with the chore's name for the UI
+    expect(rows[0]!.choreLines).toEqual([
+      { choreId: chore.id, choreName: "Bathroom", doneOn: "2026-12-08", weight: 3 },
+    ]);
+    expect(rows[1]!.expenseLines).toMatchObject([{ description: "Power", paid: 9000, owed: 3000 }]);
   });
 
   it("settle-up payments move balances but are not spending in the fairness report (US8)", async () => {
@@ -122,7 +127,7 @@ describe("money service (US5–US8, integration)", () => {
     });
     await recordPaymentAs(db, alex.id, id, { toId: sam.id, amountCents: 3000, date: "2026-12-11" });
     expect((await getLedgerAs(db, alex.id, id)).balances[alex.id].balance).toBe(0);
-    const rows = await reportAs(db, alex.id, id, "2026-12");
+    const { rows } = await reportAs(db, alex.id, id, "2026-12");
     expect(rows.map((r) => [r.name, r.paid, r.owed])).toEqual([
       ["Alex", 0, 3000],
       ["Sam", 9000, 3000],
