@@ -107,7 +107,13 @@ export function monthlyReport(input: ReportInput): MonthlyReport {
       if (paid === 0 && owed === 0) continue;
       row.paid += paid;
       row.owed += owed;
-      row.expenseLines.push({ expenseId: expense.id, description: expense.description, date: expense.date, paid, owed });
+      row.expenseLines.push({
+        expenseId: expense.id,
+        description: expense.description,
+        date: expense.date,
+        paid,
+        owed,
+      });
     }
   }
 

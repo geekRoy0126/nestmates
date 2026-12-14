@@ -9,7 +9,13 @@ const ids = ["m0", "m1", "m2", "m3", "m4"];
 const members: Member[] = ids.map((id) => ({ id, name: id.toUpperCase() }));
 const MONTH = "2026-11";
 // Days around November too, so filtering by month is exercised: Oct 30–31, all of November, Dec 1–2.
-const days = ["2026-10-30", "2026-10-31", ...Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`), "2026-12-01", "2026-12-02"];
+const days = [
+  "2026-10-30",
+  "2026-10-31",
+  ...Array.from({ length: 30 }, (_, i) => `2026-11-${String(i + 1).padStart(2, "0")}`),
+  "2026-12-01",
+  "2026-12-02",
+];
 const dayArb = fc.constantFrom(...days);
 const memberArb = fc.integer({ min: 0, max: ids.length - 1 });
 
@@ -67,7 +73,10 @@ describe("monthlyReport invariants", () => {
       fc.property(expensesArb, (e) => {
         const expenses = toExpenses(e);
         const report = monthlyReport({ members, month: MONTH, completions: [], expenses });
-        const balances = computeBalances(ids, expenses.filter((x) => inMonth(x.date)));
+        const balances = computeBalances(
+          ids,
+          expenses.filter((x) => inMonth(x.date)),
+        );
         for (const row of report.rows) expect(row.paid - row.owed).toBe(balances[row.memberId].balance);
       }),
     );

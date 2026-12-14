@@ -14,7 +14,11 @@ type Props = {
 /** "2026-11" → "November 2026". UTC so the server's time zone can't shift the month. */
 function monthTitle(month: string): string {
   const [year, m] = month.split("-").map(Number);
-  return new Date(Date.UTC(year, m - 1, 1)).toLocaleString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  return new Date(Date.UTC(year, m - 1, 1)).toLocaleString("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 /** US8: the monthly fairness report, with the lines behind every number (CLAUDE.md decision 5). */
@@ -30,7 +34,9 @@ export function FairnessReport({ members, chores, month, completions, expenses }
       <table className="w-full text-left text-sm">
         <thead className="border-b border-zinc-200 dark:border-zinc-800">
           <tr>
-            <th scope="col" className="py-2">Member</th>
+            <th scope="col" className="py-2">
+              Member
+            </th>
             <th scope="col">Effort points</th>
             <th scope="col">Paid</th>
             <th scope="col">Share</th>
@@ -71,7 +77,8 @@ export function FairnessReport({ members, chores, month, completions, expenses }
                   ) : (
                     row.choreLines.map((line, i) => (
                       <li key={`c${i}`}>
-                        {choreName.get(line.choreId) ?? line.choreId} on {line.doneOn}: {line.weight} {line.weight === 1 ? "point" : "points"}
+                        {choreName.get(line.choreId) ?? line.choreId} on {line.doneOn}: {line.weight}{" "}
+                        {line.weight === 1 ? "point" : "points"}
                       </li>
                     ))
                   )}

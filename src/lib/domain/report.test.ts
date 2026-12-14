@@ -34,7 +34,11 @@ describe("monthlyReport — effort points", () => {
     const report = monthlyReport({
       members,
       month: "2026-11",
-      completions: [done("a", 3, "2026-11-03", "c-bathroom"), done("a", 1, "2026-11-10"), done("s", 2, "2026-11-12", "c-kitchen")],
+      completions: [
+        done("a", 3, "2026-11-03", "c-bathroom"),
+        done("a", 1, "2026-11-10"),
+        done("s", 2, "2026-11-12", "c-kitchen"),
+      ],
       expenses: [],
     });
     expect(rowOf(report, "a")?.points).toBe(4);
@@ -70,10 +74,31 @@ describe("monthlyReport — effort points", () => {
 
 const expenses: DatedExpense[] = [
   // Oct 31 and Dec 1 are outside November and must not count.
-  { id: "e-oct", description: "Halloween snacks", paidBy: "a", total: 3000, split: { mode: "even" }, date: "2026-10-31" },
-  { id: "e-rent", description: "Rent", paidBy: "a", total: 270000, split: { mode: "shares", shares: { a: 2, s: 1, k: 1 } }, date: "2026-11-01" },
+  {
+    id: "e-oct",
+    description: "Halloween snacks",
+    paidBy: "a",
+    total: 3000,
+    split: { mode: "even" },
+    date: "2026-10-31",
+  },
+  {
+    id: "e-rent",
+    description: "Rent",
+    paidBy: "a",
+    total: 270000,
+    split: { mode: "shares", shares: { a: 2, s: 1, k: 1 } },
+    date: "2026-11-01",
+  },
   { id: "e-power", description: "Electricity", paidBy: "s", total: 8737, split: { mode: "even" }, date: "2026-11-15" },
-  { id: "e-pizza", description: "Pizza night", paidBy: "s", total: 4200, split: { mode: "even", among: ["s", "k"] }, date: "2026-11-30" },
+  {
+    id: "e-pizza",
+    description: "Pizza night",
+    paidBy: "s",
+    total: 4200,
+    split: { mode: "even", among: ["s", "k"] },
+    date: "2026-11-30",
+  },
   { id: "e-dec", description: "Groceries", paidBy: "k", total: 5000, split: { mode: "even" }, date: "2026-12-01" },
 ];
 
@@ -95,7 +120,10 @@ describe("monthlyReport — money", () => {
 
   it("AC US8.3: paid − owed equals the member's balance over the same month's expenses", () => {
     const november = expenses.filter((e) => e.date.startsWith("2026-11-"));
-    const balances = computeBalances(members.map((m) => m.id), november);
+    const balances = computeBalances(
+      members.map((m) => m.id),
+      november,
+    );
     for (const row of report.rows) {
       expect(row.paid - row.owed).toBe(balances[row.memberId].balance);
     }
@@ -166,20 +194,38 @@ describe("monthlyReport — invalid input", () => {
   );
 
   it("AC US8.6: rejects an expense date that isn't a real day, even outside the month", () => {
-    const expense: DatedExpense = { id: "e", description: "x", paidBy: "a", total: 100, split: { mode: "even" }, date: "2026-04-31" };
+    const expense: DatedExpense = {
+      id: "e",
+      description: "x",
+      paidBy: "a",
+      total: 100,
+      split: { mode: "even" },
+      date: "2026-04-31",
+    };
     expect(codeOf(() => monthlyReport({ ...base, expenses: [expense] }))).toBe("INVALID_DATE");
   });
 
   it("AC US8.6: accepts Feb 29 in a leap year", () => {
-    expect(codeOf(() => monthlyReport({ ...base, month: "2028-02", completions: [done("a", 1, "2028-02-29")] }))).toBe("no error");
+    expect(codeOf(() => monthlyReport({ ...base, month: "2028-02", completions: [done("a", 1, "2028-02-29")] }))).toBe(
+      "no error",
+    );
   });
 
   it("AC US8.6: rejects a completion by someone who isn't a member", () => {
-    expect(codeOf(() => monthlyReport({ ...base, completions: [done("zoe", 1, "2026-11-02")] }))).toBe("UNKNOWN_MEMBER");
+    expect(codeOf(() => monthlyReport({ ...base, completions: [done("zoe", 1, "2026-11-02")] }))).toBe(
+      "UNKNOWN_MEMBER",
+    );
   });
 
   it("AC US8.6: rejects an expense paid by someone who isn't a member", () => {
-    const expense: DatedExpense = { id: "e", description: "x", paidBy: "zoe", total: 100, split: { mode: "even" }, date: "2026-11-02" };
+    const expense: DatedExpense = {
+      id: "e",
+      description: "x",
+      paidBy: "zoe",
+      total: 100,
+      split: { mode: "even" },
+      date: "2026-11-02",
+    };
     expect(codeOf(() => monthlyReport({ ...base, expenses: [expense] }))).toBe("UNKNOWN_MEMBER");
   });
 });

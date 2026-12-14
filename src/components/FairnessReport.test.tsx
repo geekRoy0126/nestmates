@@ -25,7 +25,9 @@ const expenses: DatedExpense[] = [
 ];
 
 const renderReport = () =>
-  render(<FairnessReport members={members} chores={chores} month="2026-11" completions={completions} expenses={expenses} />);
+  render(
+    <FairnessReport members={members} chores={chores} month="2026-11" completions={completions} expenses={expenses} />,
+  );
 
 const rowFor = (name: string) => within(screen.getByRole("table")).getByRole("rowheader", { name }).closest("tr")!;
 
@@ -37,13 +39,18 @@ describe("FairnessReport", () => {
 
   it("AC US8.1: has one row per member, in join order", () => {
     renderReport();
-    const names = within(screen.getByRole("table")).getAllByRole("rowheader").map((cell) => cell.textContent);
+    const names = within(screen.getByRole("table"))
+      .getAllByRole("rowheader")
+      .map((cell) => cell.textContent);
     expect(names).toEqual(["Alex", "Sam", "Kim"]);
   });
 
   it("AC US8.2, US8.3: shows points, paid, owed and net for each member", () => {
     renderReport();
-    const cells = (name: string) => within(rowFor(name)).getAllByRole("cell").map((cell) => cell.textContent);
+    const cells = (name: string) =>
+      within(rowFor(name))
+        .getAllByRole("cell")
+        .map((cell) => cell.textContent);
     expect(cells("Alex")).toEqual(["3", "$90.00", "$30.00", "$60.00"]);
     expect(cells("Sam")).toEqual(["1", "$0.00", "$30.00", "−$30.00"]);
     expect(cells("Kim")).toEqual(["0", "$0.00", "$30.00", "−$30.00"]);
@@ -55,7 +62,9 @@ describe("FairnessReport", () => {
     const alex = within(why).getByRole("listitem", { name: "Alex" });
     expect(alex).toHaveTextContent("Clean bathroom on 2026-11-03: 3 points");
     expect(alex).toHaveTextContent("Groceries on 2026-11-02: paid $90.00, share $30.00");
-    expect(within(why).getByRole("listitem", { name: "Sam" })).toHaveTextContent("Take out trash on 2026-11-04: 1 point");
+    expect(within(why).getByRole("listitem", { name: "Sam" })).toHaveTextContent(
+      "Take out trash on 2026-11-04: 1 point",
+    );
     expect(within(why).getByRole("listitem", { name: "Sam" })).not.toHaveTextContent("1 points");
     const kim = within(why).getByRole("listitem", { name: "Kim" });
     expect(kim).toHaveTextContent("No chores done this month");
