@@ -130,3 +130,12 @@ model Expense {
 
   @@index([householdId, date])
 }
+
+/// One failed sign-in (SEC1, OWASP A07). Keyed by normalised email, not by user, so unknown emails are limited too.
+model SignInFailure {
+  id    String   @id @default(cuid())
+  email String
+  at    DateTime @default(now())
+
+  @@index([email, at])
+}

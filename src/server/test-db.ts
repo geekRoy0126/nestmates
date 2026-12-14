@@ -9,7 +9,7 @@ export function testDb(): Db {
 
 export async function resetDb(db: Db): Promise<void> {
   await db.$executeRawUnsafe(
-    'TRUNCATE "Expense", "SwapRequest", "AwayWeek", "ChoreAssignment", "Chore", "Membership", "Household", "User" CASCADE',
+    'TRUNCATE "Expense", "SwapRequest", "AwayWeek", "ChoreAssignment", "Chore", "Membership", "Household", "User", "SignInFailure" CASCADE',
   );
 }
 
