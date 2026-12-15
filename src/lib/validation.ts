@@ -22,7 +22,10 @@ export const expenseInputSchema = z.object({
 
 export type ExpenseInput = z.infer<typeof expenseInputSchema>;
 
+export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use a month like 2026-12.");
+
 /** A `?month=` query value as `YYYY-MM`, or `fallback` when it is missing or not a real month (BUG2, #22). */
-export function monthParam(_raw: unknown, _fallback: string): string {
-  throw new Error("not implemented");
+export function monthParam(raw: unknown, fallback: string): string {
+  const parsed = monthSchema.safeParse(raw);
+  return parsed.success ? parsed.data : fallback;
 }
