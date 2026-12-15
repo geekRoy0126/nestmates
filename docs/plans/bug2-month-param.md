@@ -18,4 +18,5 @@ like it already does for a missing or malformed value. Same pattern as BUG1 (#19
 export const monthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use a month like 2026-12.");
 export function monthParam(raw: unknown, fallback: string): string;
 ```
-The page calls `monthParam(raw, today().slice(0, 7))`; no domain change.
+The page calls `monthParam(raw, new Date().toISOString().slice(0, 7))`, the same UTC fallback it used before; no
+domain change.
