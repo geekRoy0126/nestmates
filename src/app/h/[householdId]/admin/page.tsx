@@ -6,6 +6,7 @@ import { Card, Loading } from "@/components/Card";
 import { formatCents } from "@/components/LedgerSummary";
 import { archiveChoreAction, defineChoreAction, removeMemberAction } from "@/server/actions";
 import { listChoresAs } from "@/server/services/chores";
+import { monthParam } from "@/lib/validation";
 import { reportAs } from "@/server/services/money";
 import { householdPage } from "@/server/page-context";
 
@@ -26,7 +27,8 @@ async function Admin({ params, searchParams }: Props) {
     );
   }
   const raw = (await searchParams).month;
-  const month = typeof raw === "string" && /^\d{4}-\d{2}$/.test(raw) ? raw : new Date().toISOString().slice(0, 7);
+  // Zod at the boundary: an impossible month like 2026-13 falls back instead of failing the page (BUG2, #22).
+  const month = monthParam(raw, new Date().toISOString().slice(0, 7));
   const [chores, report] = await Promise.all([
     listChoresAs(db, user.id, view.id),
     reportAs(db, user.id, view.id, month),
