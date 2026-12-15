@@ -20,7 +20,8 @@ the app keeps working under it. Closes the "no CSP" gap in `docs/security.md` (O
 | SEC2.1 | PRD | `AC SEC2.1: plugins, base-uri hijack, foreign form targets and framing are refused` | same |
 | SEC2.3 (assumed) | — | `AC SEC2.3 (assumed): 'unsafe-eval' only in development` | same |
 | SEC2.1, SEC2.2 | PRD | E2E: `AC SEC2.1/SEC2.2: every page answers with the CSP header and runs without CSP violations` (+ all other journeys pass with the header on) | `e2e/household-journey.spec.ts` |
-| SEC2.3 (assumed) | — | `AC SEC2.3 (assumed): 'unsafe-inline' stays for Next.js's inline bootstrap (deliberate, see Context)` | `src/lib/csp.test.ts` |
+| SEC2.1 | PRD | `AC SEC2.1: inline event-handler attributes (onerror=…) are refused even though inline <script> is allowed` (also asserts `'unsafe-inline'` stays for Next.js's inline bootstrap, see Context) | `src/lib/csp.test.ts` |
+| SEC2.2 | PRD | E2E: `AC SEC2.2: the CSP violation recorder catches a real violation` (the violation check above listens for `securitypolicyviolation` events; this proves it fires) | `e2e/household-journey.spec.ts` |
 
 ## Design
 ```ts
