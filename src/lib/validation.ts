@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isIsoDate } from "./dates";
+
 /** Zod mirror of `SplitRule` (src/lib/domain/split.ts) — used for form input and for the JSON column on read. */
 export const splitRuleSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal("even"), among: z.array(z.string().min(1)).min(1).optional() }),
@@ -7,7 +9,8 @@ export const splitRuleSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal("exact"), amounts: z.record(z.string().min(1), z.number().int().nonnegative()) }),
 ]);
 
-export const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-31.");
+/** A real calendar day as "YYYY-MM-DD": the shape alone would let 2026-02-30 through (BUG1, #19). */
+export const isoDateSchema = z.string().refine(isIsoDate, "Use a date like 2026-12-31.");
 
 export const expenseInputSchema = z.object({
   description: z.string().trim().min(1, "Describe the expense.").max(80),
