@@ -1,51 +1,47 @@
-# Individual reflection — Qingyu Cheng (DRAFT)
+# Individual reflection — Qingyu Cheng
 
-> Draft prepared by Claude from the repo history (my commits, PR #1, my HW4 write-up, my review on PR #15). Rewrite
-> every paragraph in my own words and change anything that isn't how I remember it before submitting.
+CS6983 · Project 3 _Nestmates_ (with Ruoyu Wang)
 
-## What I built and owned
+> Rewritten by Claude to follow the style of my HW4 reflection. I still need to read it line by line and change
+> anything that isn't true to me before I submit it.
 
-My main piece of Nestmates is US8, the monthly fairness report: for one calendar month, how many effort points each
-roommate did and how much money they paid and owed. I built it on December 1 in a fork, because I joined late and
-had no push access yet. That's 23 commits: a committed plan, then one red → green (→ refactor) cycle per
-acceptance criterion, fast-check properties, and a `/report` page. On December 14 Ruoyu merged PR #1 with its full
-history. My `monthlyReport` replaced the second implementation that had been written during sprint 2, and the admin
-page now shows my chore and expense lines. In sprint 2 I acted as the partner reviewer on the security work (SEC2,
-PR #15).
+## What I owned
 
-## What Claude Code changed about how I work
+My part of Nestmates is US8, the monthly fairness report: for one month, the points each roommate earned and the
+money they paid and owed. I built it on December 1, from a fork, because I joined late and couldn't push. It took 23
+commits: the plan first, then one red → green cycle per acceptance criterion, then fast-check properties and a page.
+On December 14 Ruoyu merged PR #1 with its history, and my `monthlyReport` replaced the second version that had been
+written in sprint 2. In sprint 2 I was the partner reviewer on the security work.
 
-**Explore before planning changed the design.** When the agent read the domain code first, it found that expenses had
-no dates and that nothing recorded a chore as done. The obvious fix would have been to add a `date` to `Expense`,
-which meant editing Ruoyu's balances code and tests. Instead, the plan added two new types, `DatedExpense` and
-`ChoreCompletion`, and none of his code had to change. On a two-person project, avoiding that kind of collision
-matters more than saving a few lines.
+## What Claude Code changed
 
-**Plan mode turned one sentence into six tests.** US8 was one line in the PRD. The plan split it into six testable
-acceptance criteria, and I approved them before any code was written. Reviewing six small cycles was far easier than
-reviewing one big diff. The red step for validation also caught a real bug: a chore completed by someone outside the
-household was silently ignored, so the report would have shown wrong totals with no error.
+**I shaped the feature before the code existed.** On P2 I mostly reviewed code after Ruoyu wrote it. This time,
+Explore showed me that expenses had no dates and nothing recorded a chore as done. The easy fix was a `date` field on
+`Expense`, but that meant changing Ruoyu's balances code and tests. The plan added two new types instead, and none of
+his code had to change.
 
-**CLAUDE.md as shared memory.** `@docs/PRD.md` meant I never pasted acceptance criteria into the chat. When a fresh
-clone failed twice (a lockfile from another OS, missing Next.js generated types), I wrote both into CLAUDE.md so
-the next session, mine or Ruoyu's, wouldn't hit them again. I also changed a rule that named me into "the person
-running the session", because the file belongs to both of us.
+**The plan was easier to review than the code.** US8 was one sentence in the PRD. Plan mode turned it into six
+acceptance criteria, and I approved them before anything was written. Then the red step for validation found a real
+bug: a chore done by someone outside the household was silently ignored. Without that test, the report would have
+shown wrong numbers and no error.
 
-**Reviewing with an agent, but deciding myself.** On PR #15 I used Claude to read the diff, try the merge locally and
-check its claims against the code. It found that the PR now conflicted in three files after #13 merged, and that the
-plan listed a test that didn't exist. I decided what went into my review: approve once the conflict was fixed,
-accept the assumed AC for `'unsafe-eval'`, and a non-blocking suggestion for the E2E test. The agent did the
-checking; the judgment was mine.
+**CLAUDE.md is shared memory, so I treat it like code.** `@docs/PRD.md` meant I never pasted ACs into the chat. When
+a fresh clone broke twice (a lockfile from another OS, missing Next.js types), I added both to CLAUDE.md so neither
+of us would hit them again. I also changed a rule that named me to "the person running the session", because the
+file is for both of us.
+
+**Claude checks, I decide.** On PR #15 I had Claude try the merge locally. It showed the exact conflicts with #13 and
+a test the plan mentioned that didn't exist. What went into my review was my call: approve after the conflict is
+fixed, accept the assumed `'unsafe-eval'` rule, and leave the E2E idea as a suggestion only.
 
 ## What didn't work
 
-I started late. Joining from a fork after the HW4 deadline meant US8 was implemented twice, because my PR was
-invisible to Ruoyu's sprint-2 planning. That was an ownership problem, not a technical one. The fix was to merge my
-version and delete the duplicate, but it cost time we didn't need to lose. Our contribution is also uneven: most
-sprint-2 commits are Ruoyu's or Claude's, and I don't want to hide that.
+I started late, and that cost us. My fork PR wasn't visible to Ruoyu's sprint-2 planning, so US8 was built twice.
+That wasn't a code problem, it was an ownership problem. Our contribution is also uneven. Most sprint-2 commits are
+Ruoyu's or Claude's, and I'd rather say that plainly than hide it.
 
 ## What I'd do differently
 
-Claim a story at sprint planning, work on a branch in the shared repo from day one, and review every PR as it opens,
-not near the deadline. AI makes it easy for one partner to produce a lot of code fast. In a pair, that makes
-visible ownership (assigned issues, partner reviews, standups) more important, not less.
+Claim a story at planning. Work on a branch in the shared repo from day one, not in a fork. Review each PR when it
+opens, not the night before the deadline. With AI, one partner can produce a lot of code very fast. That's exactly
+why a pair needs visible ownership: assigned issues, partner reviews, standups written on the day.
