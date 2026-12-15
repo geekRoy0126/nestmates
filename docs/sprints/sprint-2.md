@@ -1,4 +1,4 @@
-# Sprint 2 — a real, deployed app (2026-12-06 → 2026-12-16)
+# Sprint 2 — a real, deployed app (2026-12-06 → 2026-12-15)
 
 ## Planning
 

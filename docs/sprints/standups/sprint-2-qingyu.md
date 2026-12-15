@@ -1,13 +1,7 @@
 # Standups — sprint 2 — Qingyu
 
 <!-- Today's entry drafted by Claude from today's GitHub activity: check every line, put it in your own words, then
-delete this comment. Write the 12-15 and 12-16 entries yourself on those days. -->
-
-### 2026-12-16 — Qingyu
-- **Done since last:** ✍️
-- **Next:** ✍️
-- **Blocked by:** ✍️
-- **Claude Code note:** ✍️
+delete this comment. Write the 12-15 entry yourself on that day. -->
 
 ### 2026-12-15 — Qingyu
 - **Done since last:** ✍️
