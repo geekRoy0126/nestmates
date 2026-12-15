@@ -2,9 +2,6 @@
 
 CS6983 · Project 3 _Nestmates_ (with Ruoyu Wang)
 
-> Rewritten by Claude to follow the style of my HW4 reflection. I still need to read it line by line and change
-> anything that isn't true to me before I submit it.
-
 ## What I owned
 
 My part of Nestmates is US8, the monthly fairness report: for one month, the points each roommate earned and the
