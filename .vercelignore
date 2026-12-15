@@ -1,0 +1,14 @@
+# Never upload local secrets or build/test output when deploying with the Vercel CLI.
+.env
+.env.*
+!.env.example
+.next
+node_modules
+src/generated
+coverage
+reports
+.stryker-tmp
+playwright-report
+test-results
+demo-out
+.playwright-mcp

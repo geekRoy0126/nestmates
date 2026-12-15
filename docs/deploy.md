@@ -25,6 +25,11 @@ One-time setup (≈ 20 minutes). Nothing here goes into the repository — secre
 3. Create a token (Account → Tokens) and run `npx vercel link` locally once to get the org and project ids
    (`.vercel/project.json`, git-ignored).
 
+Production: **https://nestmates.vercel.app** (project `nestmates`, Neon store `nestmates-db` via the Vercel
+marketplace). `vercel.json` pins the Next.js framework preset: a project created with the CLI has none, and then
+Vercel serves the build as static files (every route 404s). `.vercelignore` keeps local `.env*` files and build output
+out of CLI uploads.
+
 Vercel runs the `vercel-build` script rather than `build`. It applies pending migrations before `next build`, using
 `DATABASE_URL_UNPOOLED` when the Neon integration provides it, because migrations should not go through the pooler.
 So the first deploy creates the tables itself.
