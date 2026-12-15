@@ -6,7 +6,8 @@
 
 ## What I built and what I owned
 - Sprint 1: the pure domain core test-first (US2–US7), `/tdd-story` v1→v2, Playwright MCP.
-- Sprint 2: persistence + auth, CI/CD and security gates, Claude Code hooks/agents, SEC1 and SEC2.
+- Sprint 2: persistence + auth, CI/CD and security gates, Claude Code hooks/agents, SEC1 (#13) and SEC2 (#15),
+  BUG2 (#23, the first `/ship-pr` run); reviewed and merged Qingyu's US8 (#1), BUG1 (#20) and docs PRs.
 - ✍️ Which of these did you understand deeply, and which did you mostly accept from Claude after review?
 
 ## What worked
@@ -19,7 +20,7 @@
 ## What didn't
 - The commit guard itself had false positives twice (it matched text in commit bodies) and needed tests of its own.
 - US8 was implemented twice because Qingyu's fork PR wasn't visible in our planning — an ownership/issue problem,
-  not a code problem.
+  not a code problem. Merging #1 later also surfaced BUG2: the admin page trusted the shape of `?month=`.
 - Most sprint-2 commits were AI-written; the contribution balance between partners is uneven.
 - ✍️ What you would tell yourself at the start of the project.
 

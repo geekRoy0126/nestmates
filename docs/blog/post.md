@@ -1,7 +1,8 @@
-# Draft — "Fair chores, clear bills: building Nestmates with Claude Code"
+# Fair chores, clear bills: building Nestmates with Claude Code
 
-> Draft prepared from the repo history (2026-12-14). Sections 2–5 are factual and can be edited lightly; the ✍️
-> parts are yours to write. Publish under both names only after both of you have rewritten it in your own voice.
+_Ruoyu Wang and Qingyu Cheng · CS6983 Project 3 · December 2026 · [code on GitHub](https://github.com/geekRoy0126/nestmates)_
+
+> Drafted with Claude Code from our repo history; sections 1 and 6 written by Qingyu.
 
 ## 1. The problem
 If you have shared an apartment, you know the two arguments that never quite go away. The first is chores: someone

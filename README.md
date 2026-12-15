@@ -60,27 +60,42 @@ npm run db:migrate
 npm run dev              # http://localhost:3000
 ```
 
-Without a database, `/chores` and `/ledger` still show the domain on demo data.
+Without a database, `/chores`, `/ledger` and `/report` still show the domain on demo data.
 
 ## Tests
 
-| Command | What | Count (2026-12-13) |
+| Command | What | Count (2026-12-15, `main`) |
 | --- | --- | --- |
-| `npm test` | Domain + component unit tests (jsdom), fast-check properties | 137 |
-| `npm run test:int` | Services and server actions against a real Postgres (`DATABASE_URL_TEST`) | 23 |
-| `npm run test:coverage` | Both, with thresholds (70 % global, domain 90/90/85) | 94 % lines · 86 % branches |
-| `npm run test:e2e` | Playwright: full two-roommate journey, access control, auth errors, mobile | 5 |
-| `npm run test:mutation` | Stryker on the domain | 88 % mutation score |
+| `npm test` | Domain + component unit tests (jsdom), fast-check properties | 178 |
+| `npm run test:int` | Services and server actions against a real Postgres (`DATABASE_URL_TEST`) | 31 |
+| `npm run test:coverage` | Both, with thresholds (70 % global, domain 90/90/85) | 95.5 % lines · 87.4 % branches |
+| `npm run test:e2e` | Playwright: two-roommate journey (US1–US8), access control, sign-in limit, CSP on every page, CSP violation recorder, mobile | 8 |
+| `npm run test:mutation` | Stryker on the domain | 88 % mutation score ([baseline](docs/testing/mutation-baseline.md), 2026-12-13) |
 
 TDD is visible in history: every story is a `docs: plan …` commit followed by `test(red)` → `feat(green)` pairs, one per
 acceptance criterion (`git log --oneline --grep="(red)"`).
+
+## Pull requests worth reading
+
+| PR | Writer → reviewer | What it shows |
+| --- | --- | --- |
+| [#1](https://github.com/geekRoy0126/nestmates/pull/1) US8 fairness report | Qingyu → Ruoyu | strict TDD from a fork; merged with its history, duplicate implementation dropped |
+| [#13](https://github.com/geekRoy0126/nestmates/pull/13) SEC1 sign-in rate limit | Ruoyu (Claude Code) → sub-agents + Qingyu | the `security-reviewer` sub-agent found a race; proved with a red test, then fixed |
+| [#15](https://github.com/geekRoy0126/nestmates/pull/15) SEC2 Content-Security-Policy | Ruoyu (Claude Code) → sub-agents + Qingyu | built in a parallel worktree; review turned "self-only" into an honest description |
+| [#18](https://github.com/geekRoy0126/nestmates/pull/18), [#20](https://github.com/geekRoy0126/nestmates/pull/20) | Qingyu → Ruoyu | CSP violation recorder; BUG1 impossible dates, red → green |
+| [#23](https://github.com/geekRoy0126/nestmates/pull/23) BUG2 month parameter | Ruoyu (Claude Code, `/ship-pr`) → sub-agents + Qingyu | the `/ship-pr` skill end to end: gates → two sub-agent reviews → PR |
+
+## Demo
+
+Video script and narration: [docs/video/script.md](docs/video/script.md). A silent side-by-side walkthrough (admin and
+roommate) is recorded with Playwright by [scripts/record-demo.mjs](scripts/record-demo.mjs) against `npm start`.
 
 ## How we build it with Claude Code
 
 | Piece | Where | Notes |
 | --- | --- | --- |
 | Project memory | [CLAUDE.md](CLAUDE.md) with `@imports` of PRD, architecture, security, Definition of Done | evolution: `git log --follow CLAUDE.md`, [docs/hw4/claude-md-iteration.md](docs/hw4/claude-md-iteration.md) |
-| Skills | [`/tdd-story`](.claude/skills/tdd-story/SKILL.md) (v1 → v2 → v2.3, [changelog](.claude/skills/tdd-story/CHANGELOG.md)), [`/ship-pr`](.claude/skills/ship-pr/SKILL.md) | runs logged in [docs/hw5/logs](docs/hw5/logs) |
+| Skills | [`/tdd-story`](.claude/skills/tdd-story/SKILL.md) (v1 → v2 → v2.3, [changelog](.claude/skills/tdd-story/CHANGELOG.md)), [`/ship-pr`](.claude/skills/ship-pr/SKILL.md) | runs logged in [docs/hw5/logs](docs/hw5/logs); `/ship-pr` opened [#23](https://github.com/geekRoy0126/nestmates/pull/23) |
 | Hooks | [.claude/settings.json](.claude/settings.json) → protect files, format on edit, **TDD commit guard**, **Stop quality gate** | [docs/claude-code/hooks.md](docs/claude-code/hooks.md) |
 | MCP | [.mcp.json](.mcp.json) — Playwright MCP for browser checks | [docs/hw5/mcp-setup.md](docs/hw5/mcp-setup.md) |
 | Sub-agents | [security-reviewer](.claude/agents/security-reviewer.md), [clear-reviewer](.claude/agents/clear-reviewer.md), [test-writer](.claude/agents/test-writer.md) | writer/reviewer pattern |
@@ -96,6 +111,6 @@ Process: sprints, standups and retros in [docs/sprints/](docs/sprints/).
 
 ## AI disclosure
 
-Large parts of this codebase were written with Claude Code under the workflow above; every PR states the AI share,
-the tool and model, and what the human reviewer did. Commits authored by Claude in a session are labelled as such in
-git, and the humans who ran each session are listed in the PR.
+Large parts of this codebase were written with Claude Code under the workflow above. Commits carry the name of the
+partner who ran the session; every PR states the AI share, the tool, the skills and sub-agents used, and what the
+human reviewer did, and the sub-agent reviews are posted on the PR as comments.
