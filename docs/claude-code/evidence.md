@@ -8,20 +8,20 @@ Where each P3 requirement is shown in this repo, and what still needs a person. 
 | Requirement | Evidence | Status |
 | --- | --- | --- |
 | CLAUDE.md with @imports, evolving | `CLAUDE.md` (v3 imports `docs/PRD.md`, `architecture.md`, `security.md`, `definition-of-done.md`, `AGENTS.md`); history: `git log --follow CLAUDE.md` | ✅ |
-| Auto-memory for persistent project context | — (not shown in the repo yet) | ⏳ screenshot of a session's memory + one line here |
-| ≥ 2 skills, v1 → v2 iteration, usage | `/tdd-story` v1 → v2.3 (`.claude/skills/tdd-story/CHANGELOG.md`, `versions/`, runs in `docs/hw5/logs/`, used again for US1 this sprint); `/ship-pr` v1 | ✅ / ⏳ `/ship-pr` has not opened a PR yet |
+| Auto-memory for persistent project context | — (not shown in the repo yet). In a local Claude Code session: `/memory` → open the project memory, screenshot it, and add the file to `docs/claude-code/` | ⏳ needs a local session (the cloud sessions used here keep no repo memory) |
+| ≥ 2 skills, v1 → v2 iteration, usage | `/tdd-story` v1 → v2.3 (`.claude/skills/tdd-story/CHANGELOG.md`, `versions/`, runs in `docs/hw5/logs/`, used again for US1 this sprint); `/ship-pr` v1, first real run opened PR #23 (gates → two sub-agent reviews → PR with AI disclosure) | ✅ |
 | ≥ 2 hooks incl. Pre/PostToolUse + quality gate | `.claude/settings.json`; PreToolUse `protect-files`, `tdd-commit-guard`; PostToolUse `format-on-edit`; Stop `quality-gate`; tests `node .claude/hooks/test-hooks.mjs` (13/13); real blocks and the v2/v3 fixes in `docs/claude-code/hooks.md` | ✅ |
 | ≥ 1 MCP server in `.mcp.json` | Playwright MCP (`.mcp.json`, `docs/hw5/mcp-setup.md`, `docs/hw5/mcp-demo/`) | ✅ |
 | ≥ 1 sub-agent | `.claude/agents/security-reviewer.md`, `clear-reviewer.md`, `test-writer.md`; run on PR #13 and PR #15 (reviews posted as PR comments; the security review of #13 found a race fixed test-first in `32691d0` → `577c021`) | ✅ |
 | Worktrees, ≥ 2 parallel features | `feature/persistence-auth` and `feature/ci-cd` merged with `--no-ff` (`git log --graph --oneline`); SEC2 started in its own worktree while SEC1 was in review | ✅ |
-| ≥ 2 PRs with writer/reviewer + C.L.E.A.R. | PR #13 (SEC1 rate limit), PR #15 (SEC2 CSP): template filled, AI disclosure, sub-agent C.L.E.A.R. + security reviews as comments; partner C.L.E.A.R. review of #15 by Qingyu ([review](https://github.com/geekRoy0126/nestmates/pull/15#pullrequestreview-6329926673)). Qingyu as writer, Ruoyu as reviewer: PR #17 (docs), #18 (CSP E2E follow-up), #20 (BUG1) | ✅ #13, #15 / ⏳ Ruoyu's reviews of #17, #18, #20; `ANTHROPIC_API_KEY` for the CI review job |
+| ≥ 2 PRs with writer/reviewer + C.L.E.A.R. | PR #13 (SEC1 rate limit), PR #15 (SEC2 CSP): template filled, AI disclosure, sub-agent C.L.E.A.R. + security reviews as comments; partner C.L.E.A.R. review of #15 by Qingyu ([review](https://github.com/geekRoy0126/nestmates/pull/15#pullrequestreview-6329926673)). Qingyu as writer, Ruoyu as reviewer: PR #17 (docs), #18 (CSP E2E follow-up), #20 (BUG1) ; Ruoyu's approving C.L.E.A.R. reviews of #17, #18, #20, #21 (2026-12-15, all merged); #23 (BUG2) awaiting Qingyu's review | ✅ / ⏳ `ANTHROPIC_API_KEY` for the CI review job |
 
 ## Engineering
 
 | Requirement | Evidence | Status |
 | --- | --- | --- |
-| TDD for ≥ 3 features, red before green | US1, US2, US3, US4, US5–US7, SEC1 (PR #13), SEC2 (PR #15), US8 (Qingyu, PR #1, merged 2026-12-14), BUG1 impossible dates (Qingyu, PR #20: plan `dd98e71` → red `7cb30e5` → green `04021e8`) (`git log --oneline \| grep -E "test\(red\)\|feat\(green\)\|fix\(green\)"`) | ✅ / ⏳ #20 in review |
-| Unit + integration + E2E, ≥ 70 % coverage | 137 unit, 23 integration (Postgres), 5 Playwright; 94 % lines / 86 % branches (`npm run test:coverage`) | ✅ |
+| TDD for ≥ 3 features, red before green | US1, US2, US3, US4, US5–US7, SEC1 (PR #13), SEC2 (PR #15), US8 (Qingyu, PR #1, merged 2026-12-14), BUG1 impossible dates (Qingyu, PR #20: plan `dd98e71` → red `7cb30e5` → green `04021e8`) (`git log --oneline \| grep -E "test\(red\)\|feat\(green\)\|fix\(green\)"`) , BUG2 month parameter (PR #23: plan `dbb8a4c` → red `c180480` → green `4832d93`, E2E `3536c01` → `85dd589`) | ✅ |
+| Unit + integration + E2E, ≥ 70 % coverage | 178 unit, 31 integration (Postgres), 8 Playwright on `main` (2026-12-15); 95.5 % lines / 87.4 % branches (`npm run test:coverage`) | ✅ |
 | Property tests / mutation (bonus) | `*.property.test.ts` (fast-check); Stryker 88 % (`docs/testing/mutation-baseline.md`) | ✅ |
 | CI: lint, format, tsc, tests, E2E, audit, AI review, preview + prod | `.github/workflows/ci.yml`, `codeql.yml`, `claude-review.yml` | ✅ in repo / ⏳ secrets (`docs/deploy.md`) |
 | ≥ 4 security gates, OWASP, security DoD | `docs/security.md` (8 gates), `docs/definition-of-done.md`, `.githooks/pre-commit`, `.gitleaks.toml` | ✅ |
@@ -32,8 +32,8 @@ Where each P3 requirement is shown in this repo, and what still needs a person. 
 
 | Requirement | Evidence | Status |
 | --- | --- | --- |
-| Sprints with planning + retro | `docs/sprints/`; sprint-2 retrospective drafted in PR #17 | ✅ sprint 1 reconstructed / ⏳ Ruoyu to confirm the sprint-2 retro |
-| Standups | `docs/sprints/standups/sprint-2-ruoyu.md` (1 entry, draft); `sprint-2-qingyu.md` in PR #17 (12-13 written after the fact and labelled so, 12-14) | ⏳ ≥ 3 each; sprint 2 ends 12-15 |
+| Sprints with planning + retro | `docs/sprints/`; sprint-2 retrospective drafted by Qingyu (PR #17), confirmed by Ruoyu | ✅ |
+| Standups | `docs/sprints/standups/sprint-2-qingyu.md` (12-13 after the fact, 12-14, 12-15); `sprint-2-ruoyu.md` (12-13, 12-14 after the fact, 12-15) | ⏳ each partner checks their own entries and fills the ✍️ ones |
 | Issues with AC, branch per issue | Issues #2–#12 (US1–US8, SEC1, SEC2, deploy), #19 (BUG1, assigned to Qingyu); branches `feat/10-…`, `feat/11-…`, `fix/19-…` | ✅ |
 | README with Mermaid | `README.md`, `docs/architecture.md` | ✅ |
-| Blog, video, reflections | `docs/blog/draft.md` (sections 1 and 6 in PR #17), `docs/video/script.md`, `docs/reflections/ruoyu-DRAFT.md`, `docs/reflections/qingyu.md` (PR #17) | ⏳ publish the blog, record the video, Ruoyu's reflection |
+| Blog, video, reflections | `docs/blog/post.md` (sections 1 and 6 in PR #17), `docs/video/script.md`, `docs/reflections/ruoyu-DRAFT.md`, `docs/reflections/qingyu.md` (PR #17) ; silent demo footage via `scripts/record-demo.mjs`, narration in the video script | ⏳ publish the blog, record the narrated video, Ruoyu's reflection in own words |

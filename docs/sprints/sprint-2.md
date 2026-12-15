@@ -12,8 +12,8 @@ public URL, with every gate in the pipeline green.
 | PostgreSQL + Prisma + Auth.js, all pages | — | Ruoyu (+ Claude) | `feature/persistence-auth` (worktree, merged `--no-ff`) | ✅ |
 | CI/CD, security gates, hooks, sub-agents, `/ship-pr` | — | Ruoyu (+ Claude) | `feature/ci-cd` (worktree, merged `--no-ff`) | ✅ in repo; needs secrets to run deploys |
 | Vercel + Neon production deploy | — | _owner?_ | — | ⏳ `docs/deploy.md` |
-| ≥ 2 PRs with writer/reviewer + C.L.E.A.R. | — | both | — | ⏳ |
-| Blog post, video, reflections | — | both | — | ⏳ draft in `docs/blog/` |
+| ≥ 2 PRs with writer/reviewer + C.L.E.A.R. | — | both | #13, #15 (Ruoyu → Qingyu); #17, #18, #20 (Qingyu → Ruoyu); #23 | ✅ |
+| Blog post, video, reflections | — | both | — | ⏳ blog and Qingyu's reflection written; video footage recorded; narration + Ruoyu's reflection left |
 
 **US8 decision (2026-12-14):** Qingyu's PR #1 was merged with its history (strict TDD, Dec 1). Qingyu's
 `monthlyReport`, tests and plan replaced the second implementation (`fairnessReport`) from this sprint; `reportAs` and
@@ -24,8 +24,8 @@ payments are not spending was kept.
 See [standups/](standups/) — one file per partner, written on the day.
 
 ## Retrospective
-_Drafted by Qingyu (with Claude, from the repo history) on 2026-12-14; Ruoyu to confirm or change, especially the
-owners in the table._
+_Drafted by Qingyu (with Claude, from the repo history) on 2026-12-14; confirmed by Ruoyu on 2026-12-15 in the review
+of PR #17, owners included._
 
 **What worked**
 - Two worktrees in parallel (persistence/auth and CI/CD) touched different files; the only conflict was the
