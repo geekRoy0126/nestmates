@@ -20,3 +20,9 @@ delete this comment. Write the 12-15 entry yourself on that day. -->
   (Ruoyu's Vercel/Neon accounts). The AI review job is also red without `ANTHROPIC_API_KEY`.
 - **Claude Code note:** I used Claude to try the merge of #15 locally before reviewing. It showed the exact conflict
   hunks in `security.md`, so my review could say how to resolve them instead of just "has conflicts".
+
+### 2026-12-13 — Qingyu (written on 2026-12-14, after the fact)
+- **Done since last:** discussed with Ruoyu how to split the remaining sprint-2 work and the timeline up to the
+  deadline. ✍️ add what was decided: who took which task, which dates.
+- **Next:** ✍️
+- **Blocked by:** ✍️
