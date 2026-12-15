@@ -3,7 +3,7 @@
 | Sprint | Dates | Goal | Planning | Retro |
 | --- | --- | --- | --- | --- |
 | 1 | 2026-11-16 → 2026-12-05 | Domain core test-first (US2–US7, US8 by Qingyu), first skill + MCP | [sprint-1.md](sprint-1.md) | [sprint-1.md#retrospective](sprint-1.md#retrospective) |
-| 2 | 2026-12-06 → 2026-12-16 | A real, deployed app: Postgres, auth, households (US1), CI/CD, security gates, Claude Code hooks/agents | [sprint-2.md](sprint-2.md) | [sprint-2.md#retrospective](sprint-2.md#retrospective) |
+| 2 | 2026-12-06 → 2026-12-15 | A real, deployed app: Postgres, auth, households (US1), CI/CD, security gates, Claude Code hooks/agents | [sprint-2.md](sprint-2.md) | [sprint-2.md#retrospective](sprint-2.md#retrospective) |
 
 ## Cadence
 - **Planning** at the start of a sprint: pick issues (GitHub issue form "User story" with testable + security ACs),

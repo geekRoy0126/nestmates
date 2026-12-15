@@ -3,11 +3,17 @@
 > Draft prepared from the repo history (2026-12-14). Sections 2–5 are factual and can be edited lightly; the ✍️
 > parts are yours to write. Publish under both names only after both of you have rewritten it in your own voice.
 
-## 1. The problem ✍️
-_Your own apartment story: the whiteboard, the group chat, the "who paid for the toilet paper" argument._
+## 1. The problem
+If you have shared an apartment, you know the two arguments that never quite go away. The first is chores: someone
+draws a rotation on the fridge whiteboard, one person goes away for a week, and by the end of the month nobody
+agrees on who has done more. The second is money: whoever had a card out pays for groceries, the receipts pile up in
+a group chat, and when someone finally says "I think I owe you about forty dollars", nobody can explain where the
+number came from.
 
-Nestmates splits both chores and bills for a shared apartment, and it always shows *why*: every balance comes with
-the expenses that produced it, and every chore assignment comes with the reason it went to that person.
+Both arguments come from the same thing: the numbers have no reasons attached. Nestmates splits chores and bills for
+a shared apartment, and it always shows *why*. Every balance comes with the expenses that produced it, and every
+chore assignment comes with the reason it went to that person: fewest effort points so far, a deterministic
+tie-break, or who is away this week.
 
 ## 2. The design choice that paid off: a pure domain core
 Every rule — chore rotation, expense splits, balances, the settle-up plan, household roles, the monthly report, even
@@ -53,9 +59,26 @@ no-nonce CSP blocks.
 - The rate-limit E2E first "passed" five attempts that never reached the server: identical error messages can't tell
   attempts apart, so the test had to wait for each response.
 
-## 6. Working as a pair ✍️
-_Qingyu's US8 arrived as a fork PR while the other side also built US8 — what that taught you about visible
-ownership. What the AI review caught vs. what the partner review caught. How you split work across sprints._
+## 6. Working as a pair
+**Invisible work gets done twice.** Qingyu joined the shared repo late and, without push access yet, built US8, the monthly fairness report, in a fork and opened PR #1: 23 strict-TDD commits, one red → green cycle per acceptance
+criterion. That PR wasn't part of Ruoyu's sprint-2 planning, so a second US8 implementation appeared on the main
+line. When we noticed, we merged PR #1 with its history and kept only one implementation, plus Ruoyu's regression
+test for a bug a browser had found (settle-up payments counted as spending). Nothing about the code was wrong. The
+lesson was about ownership: with an AI assistant, either of us could produce a whole feature in an afternoon, so an
+unassigned story is very easy to build twice. Assigning issues at planning and working on branches in the shared repo
+from day one matter more with AI, not less.
+
+**The AI reviewer and the human reviewer caught different things.** The `security-reviewer` sub-agent is excellent at
+reading one diff line by line. It found the sign-in race in PR #13 and the injected `onerror=` handlers that
+`'unsafe-inline'` would have allowed in PR #15. The partner review of #15 caught what a single diff doesn't show. #13
+had just been merged, so #15 now conflicted in three files, and the review spelled out how to resolve the shared
+"Known gaps" paragraph. It also noticed that the plan named a test that didn't exist, and it was where someone
+actually decided to accept the assumed AC for `'unsafe-eval'`. The agent checks; a person makes the call.
+
+**How we split the work.** In sprint 1, Ruoyu built the domain core (US2–US7) and the `/tdd-story` skill, and Qingyu
+built US8. In sprint 2, Ruoyu built persistence, auth, CI/CD and the security features, and Qingyu reviewed PRs, merged
+US8 into the database-backed app and wrote the sprint documentation. That split is uneven, and our retrospective says
+so: next time each of us owns at least one full user story end to end.
 
 ## 7. What we'd do next
 A per-IP rate limit, a nonce or SRI-based CSP, email verification, and the receipt → draft-expense assistant built
