@@ -1,5 +1,7 @@
 # Nestmates
 
+**Live:** https://nestmates.vercel.app
+
 **Fair chores and clear bills for shared apartments.** CS6983 Project 3 — Ruoyu Wang & Qingyu Cheng.
 
 > Live app: _add the Vercel production URL here after the first deploy (see [docs/deploy.md](docs/deploy.md))_
