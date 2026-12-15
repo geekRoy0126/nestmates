@@ -11,6 +11,25 @@ async function signUp(page: Page, name: string, email: string) {
   await form.getByRole("button", { name: "Create account" }).click();
 }
 
+/**
+ * Records every CSP violation the browser reports, on every document the page loads (SEC2.2). It listens for the
+ * standard `securitypolicyviolation` event instead of matching console text, so it doesn't depend on how a browser
+ * words its console errors, and it catches violations that are reported without a console message.
+ */
+async function recordCspViolations(page: Page): Promise<string[]> {
+  const violations: string[] = [];
+  await page.exposeFunction("__recordCspViolation", (violation: string) => {
+    violations.push(violation);
+  });
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      const record = (window as unknown as { __recordCspViolation: (violation: string) => void }).__recordCspViolation;
+      record(`${event.effectiveDirective} blocked ${event.blockedURI || "inline code"} on ${location.pathname}`);
+    });
+  });
+  return violations;
+}
+
 test("two roommates share chores and bills, then settle up (US1–US8)", async ({ browser, page }) => {
   const stamp = `${Date.now()}`;
 
@@ -113,10 +132,7 @@ test("signed-out visitors are sent to sign in; a wrong password says so", async 
 test("AC SEC2.1/SEC2.2: every page answers with the CSP header and runs without CSP violations (OWASP A05)", async ({
   page,
 }) => {
-  const violations: string[] = [];
-  page.on("console", (m) => {
-    if (/Content Security Policy|Content-Security-Policy/i.test(m.text())) violations.push(m.text());
-  });
+  const violations = await recordCspViolations(page);
   const visit = async (path: string) => {
     const response = await page.goto(path);
     const csp = response?.headers()["content-security-policy"] ?? "";
@@ -143,6 +159,18 @@ test("AC SEC2.1/SEC2.2: every page answers with the CSP header and runs without 
   for (const sub of ["", "/chores", "/money", "/admin"]) await visit(`${household}${sub}`);
   await expect(page.getByRole("form", { name: "Add chore" })).toBeVisible();
   expect(violations).toEqual([]);
+});
+
+test("AC SEC2.2: the CSP violation recorder catches a real violation", async ({ page }) => {
+  // Without this, an empty violation list could also mean the recorder never fires.
+  const violations = await recordCspViolations(page);
+  await page.goto("/");
+  await page.evaluate(() => {
+    const img = document.createElement("img");
+    img.src = "https://example.invalid/tracker.png"; // a foreign origin: img-src allows only 'self', blob: and data:
+    document.body.append(img);
+  });
+  await expect.poll(() => violations).toEqual([expect.stringContaining("img-src blocked https://example.invalid")]);
 });
 
 test("the 6th sign-in attempt for an email within 15 minutes is refused (SEC1, OWASP A07)", async ({ page }) => {
