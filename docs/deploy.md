@@ -25,6 +25,22 @@ One-time setup (≈ 20 minutes). Nothing here goes into the repository — secre
 3. Create a token (Account → Tokens) and run `npx vercel link` locally once to get the org and project ids
    (`.vercel/project.json`, git-ignored).
 
+Vercel runs the `vercel-build` script rather than `build`. It applies pending migrations before `next build`, using
+`DATABASE_URL_UNPOOLED` when the Neon integration provides it, because migrations should not go through the pooler.
+So the first deploy creates the tables itself.
+
+### 2b. Deploying from a Claude Code cloud session
+The cloud environment `nestmates` allows `api.vercel.com` and `vercel.com`. To let a session deploy:
+1. In the environment's settings (cloud environment menu → `nestmates` → Edit → **Network secrets**), add a secret
+   for host `api.vercel.com` with header `Authorization: Bearer <Vercel token>`. The token never appears in chat or in
+   the repo. The proxy adds it to the session's requests.
+2. In Vercel, create the database once: project → **Storage → Create → Neon**, connected to Production and Preview.
+   This writes `DATABASE_URL` and `DATABASE_URL_UNPOOLED` into the project.
+3. Start a new session in the `nestmates` environment and ask it to deploy. It runs the Vercel CLI with a placeholder
+   token (`--token dummy`; the proxy substitutes the real one):
+   `vercel link --yes --project nestmates`, sets `AUTH_SECRET` from `openssl rand -base64 32` piped straight into
+   `vercel env add` (the value is never printed), then runs `vercel deploy --prod`.
+
 ## 3. GitHub repository settings
 Secrets (Settings → Secrets and variables → Actions):
 
