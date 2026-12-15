@@ -24,16 +24,37 @@ payments are not spending was kept.
 See [standups/](standups/) — one file per partner, written on the day.
 
 ## Retrospective
-_To fill in together at the end of the sprint. Prompts, from what this sprint's history shows:_
+_Drafted by Qingyu (with Claude, from the repo history) on 2026-12-14; Ruoyu to confirm or change, especially the
+owners in the table._
 
-- Two worktrees in parallel worked because they touched different files; the only conflict was `package.json` scripts.
-- The `tdd-commit-guard` hook blocked a wrong label correctly (staging + red commit chained in one command), and twice
-  blocked a commit it should not have (it matched text inside the commit body). Fixed in v2 and v3, with tests
-  (`.claude/hooks/test-hooks.mjs`). What should a hook do when its own heuristics are wrong?
-- Browser smoke tests found a bug no unit test had (payments counted as expenses in the report) → its own red test.
-- Two people implemented US8 because the fork PR was invisible to the other's work. How do we keep issues assigned?
-- Contribution balance between partners — what does each of us own in sprint 3?
+**What worked**
+- Two worktrees in parallel (persistence/auth and CI/CD) touched different files; the only conflict was the
+  `package.json` scripts.
+- The `tdd-commit-guard` hook blocked a wrongly labelled red commit (staging + red commit chained in one command).
+- Browser smoke tests found a bug no unit test had (settle-up payments counted as spending in the report), and it
+  got its own red test.
+- The `security-reviewer` sub-agent found real issues before the PRs were opened: the sign-in race in #13 (20
+  parallel guesses all reached bcrypt; red `32691d0` → green `577c021`) and injected `onerror=` handlers in #15 (fixed
+  with `script-src-attr 'none'`).
+
+**What didn't**
+- The commit guard twice blocked an honest commit because it matched text inside the commit body. It needed v2 and
+  v3, plus tests for the hook itself (`.claude/hooks/test-hooks.mjs`).
+- US8 was implemented twice, because Qingyu's fork PR #1 was invisible to sprint-2 planning. It was resolved on
+  2026-12-14 by merging #1 and dropping the duplicate.
+- Still not deployed at the end of the sprint. The repo has no `VERCEL_TOKEN` / `PRODUCTION_DATABASE_URL`, so the
+  production deploy job is red on `main`, and the AI review job is red without `ANTHROPIC_API_KEY`.
+- #13 and #15 edited the same "Known gaps" paragraph in `docs/security.md`. The conflict was predicted in the PR, but
+  it still needed a manual merge.
+- PR #14 stayed open after all of its commits had reached `main` another way, and was only closed on 2026-12-14.
+- Standups were not written on the day, and the contribution between partners is uneven.
 
 | Change for next sprint | Owner |
 | --- | --- |
-| _…_ | _…_ |
+| Assign every issue at planning; work only on assigned issues | both |
+| Set up deploy and review secrets on day one of the sprint | Ruoyu (Vercel/Neon accounts) |
+| Merge PRs that touch the same file one after the other, or split the file | both |
+| Standups written on the day, 3+ per partner per sprint | both |
+| Every PR gets at least one human partner C.L.E.A.R. review | both |
+| Close a PR and delete its branch as soon as its work is on `main` | PR author |
+| Qingyu owns at least one full user story end to end | Qingyu |
