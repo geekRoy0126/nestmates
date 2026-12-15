@@ -21,3 +21,8 @@ export const expenseInputSchema = z.object({
 });
 
 export type ExpenseInput = z.infer<typeof expenseInputSchema>;
+
+/** A `?month=` query value as `YYYY-MM`, or `fallback` when it is missing or not a real month (BUG2, #22). */
+export function monthParam(_raw: unknown, _fallback: string): string {
+  throw new Error("not implemented");
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { expenseInputSchema, isoDateSchema } from "./validation";
+import { expenseInputSchema, isoDateSchema, monthParam } from "./validation";
 
 describe("validation (BUG1, issue #19)", () => {
   it("AC BUG1.1: isoDateSchema rejects dates that don't exist and accepts real ones, including leap days", () => {
@@ -23,5 +23,14 @@ describe("validation (BUG1, issue #19)", () => {
     };
     expect(expenseInputSchema.safeParse({ ...expense, date: "2026-02-28" }).success).toBe(true);
     expect(expenseInputSchema.safeParse({ ...expense, date: "2026-02-30" }).success).toBe(false);
+  });
+});
+
+describe("monthParam (BUG2, issue #22)", () => {
+  it("AC BUG2.1: monthParam accepts a real YYYY-MM and falls back for anything else", () => {
+    for (const real of ["2026-01", "2026-12", "2027-06"]) expect(monthParam(real, "2026-12"), real).toBe(real);
+    for (const bad of [undefined, "", "2026-13", "2026-00", "2026-1", "26-12", "2026-12-01", ["2026-11"]]) {
+      expect(monthParam(bad, "2026-12"), String(bad)).toBe("2026-12");
+    }
   });
 });
