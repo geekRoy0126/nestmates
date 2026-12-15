@@ -111,6 +111,18 @@ test("two roommates share chores and bills, then settle up (US1–US8)", async (
   await expect(page.getByText(/Bathroom on \d{4}-\d{2}-\d{2}: 3 points/)).toBeVisible();
 });
 
+test("AC BUG2.2: an impossible ?month= shows the current month instead of failing (#22)", async ({ page }) => {
+  await page.goto("/signup");
+  await signUp(page, "Robin", `robin-${Date.now()}@e2e.test`);
+  await expect(page).toHaveURL(/\/households$/);
+  await page.getByLabel("Household name").filter(visible).fill("Month House");
+  await page.getByRole("button", { name: "Create household" }).click();
+  await expect(page.getByRole("heading", { name: "Month House" })).toBeVisible();
+  const current = new Date().toISOString().slice(0, 7);
+  await page.goto(`${new URL(page.url()).pathname}/admin?month=2026-13`);
+  await expect(page.getByRole("table", { name: `Fairness report for ${current}` })).toBeVisible();
+});
+
 test("a stranger cannot open someone else's household (OWASP A01)", async ({ page }) => {
   await page.goto("/signup");
   await signUp(page, "Eve", `eve-${Date.now()}@e2e.test`);
