@@ -1,7 +1,7 @@
 # Showcase form — answers (draft, 2026-12-16)
 
-Copy each answer into the Google Form. Fill in the two `TODO` links once the video and blog are up; then the README
-"Links" table and `docs/claude-code/evidence.md` get the same links.
+Copy each answer into the Google Form. The blog is published on Medium; fill in the video `TODO` once it is up, and
+put the same link in the README links table and `docs/claude-code/evidence.md`.
 
 | Field | Answer |
 | --- | --- |
@@ -11,7 +11,7 @@ Copy each answer into the Google Form. Fill in the two `TODO` links once the vid
 | GitHub repository | https://github.com/geekRoy0126/nestmates |
 | Live app (Vercel) | https://nestmates.vercel.app |
 | Demo video | TODO: video link |
-| Blog post | TODO: blog link |
+| Blog post | https://medium.com/@cheng.qin/fair-chores-clear-bills-building-nestmates-with-claude-code-9ec6264b460a |
 | Thumbnail | `nestmates-thumbnail.png` (landing page, 2560×1440; regenerate with the Playwright snippet below) |
 
 ## Short description (≈ 80 words)
@@ -34,21 +34,13 @@ Testing Library · fast-check · Playwright · Stryker · GitHub Actions · Code
 
 ## Video description (for YouTube)
 > Nestmates — fair chores and clear bills for shared apartments (CS6983 Project 3, Ruoyu Wang & Qingyu Cheng).
-> Live app: https://nestmates.vercel.app · Code: https://github.com/geekRoy0126/nestmates · Blog: TODO
+> Live app: https://nestmates.vercel.app · Code: https://github.com/geekRoy0126/nestmates · Blog: https://medium.com/@cheng.qin/fair-chores-clear-bills-building-nestmates-with-claude-code-9ec6264b460a
 > 0:00 The problem · 0:30 Households and invites · 1:00 Fair chore rotation · 1:30 Bills, balances and settle-up ·
 > 2:00 Monthly fairness report · 2:30 How we built it with Claude Code (CLAUDE.md, skills, hooks, sub-agents, CI)
 
-## Blog front matter (dev.to)
-```markdown
----
-title: "Fair chores, clear bills: building Nestmates with Claude Code"
-published: true
-tags: nextjs, testing, ai, webdev
-canonical_url:
-cover_image:
----
-```
-Paste it above the body of `docs/blog/post.md` (without its `# …` title line). Upload the thumbnail as the cover image.
+## Blog
+Published on Medium (by Qingyu): https://medium.com/@cheng.qin/fair-chores-clear-bills-building-nestmates-with-claude-code-9ec6264b460a
+To cross-post on dev.to, set `canonical_url` in its front matter to that Medium link.
 
 ## Regenerate the thumbnail
 ```bash

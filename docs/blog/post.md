@@ -2,6 +2,7 @@
 
 _Ruoyu Wang and Qingyu Cheng · CS6983 Project 3 · December 2026 · [code on GitHub](https://github.com/geekRoy0126/nestmates)_
 
+> Published on Medium: https://medium.com/@cheng.qin/fair-chores-clear-bills-building-nestmates-with-claude-code-9ec6264b460a
 > Drafted with Claude Code from our repo history; sections 1 and 6 written by Qingyu.
 
 ## 1. The problem
