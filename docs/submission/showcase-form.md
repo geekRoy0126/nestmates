@@ -1,7 +1,7 @@
-# Showcase form — answers (draft, 2026-12-16)
+# Showcase form — answers (2026-12-16)
 
-Copy each answer into the Google Form. The blog is published on Medium; fill in the video `TODO` once it is up, and
-put the same link in the README links table and `docs/claude-code/evidence.md`.
+Copy each answer into the Google Form. The blog is on Medium and the video on YouTube; both links are below and
+in the README links table and `docs/claude-code/evidence.md`.
 
 | Field | Answer |
 | --- | --- |
@@ -10,7 +10,7 @@ put the same link in the README links table and `docs/claude-code/evidence.md`.
 | Tagline (one line) | Fair chores and clear bills for shared apartments — and every number tells you why. |
 | GitHub repository | https://github.com/geekRoy0126/nestmates |
 | Live app (Vercel) | https://nestmates.vercel.app |
-| Demo video | TODO: video link |
+| Demo video | https://youtu.be/IaZNdv3MYGM |
 | Blog post | https://medium.com/@cheng.qin/fair-chores-clear-bills-building-nestmates-with-claude-code-9ec6264b460a |
 | Thumbnail | `nestmates-thumbnail.png` (landing page, 2560×1440; regenerate with the Playwright snippet below) |
 
