@@ -64,12 +64,12 @@ Without a database, `/chores`, `/ledger` and `/report` still show the domain on 
 
 ## Tests
 
-| Command | What | Count (2026-12-15, `main`) |
+| Command | What | Count (2026-12-16, `main`) |
 | --- | --- | --- |
-| `npm test` | Domain + component unit tests (jsdom), fast-check properties | 178 |
+| `npm test` | Domain + component unit tests (jsdom), fast-check properties | 179 |
 | `npm run test:int` | Services and server actions against a real Postgres (`DATABASE_URL_TEST`) | 31 |
-| `npm run test:coverage` | Both, with thresholds (70 % global, domain 90/90/85) | 95.5 % lines · 87.4 % branches |
-| `npm run test:e2e` | Playwright: two-roommate journey (US1–US8), access control, sign-in limit, CSP on every page, CSP violation recorder, mobile | 8 |
+| `npm run test:coverage` | Both, with thresholds (70 % global, domain 90/90/85) | 95.5 % lines · 87.5 % branches |
+| `npm run test:e2e` | Playwright: two-roommate journey (US1–US8), access control, sign-in limit, CSP on every page, CSP violation recorder, impossible `?month=`, mobile | 9 |
 | `npm run test:mutation` | Stryker on the domain | 88 % mutation score ([baseline](docs/testing/mutation-baseline.md), 2026-12-13) |
 
 TDD is visible in history: every story is a `docs: plan …` commit followed by `test(red)` → `feat(green)` pairs, one per

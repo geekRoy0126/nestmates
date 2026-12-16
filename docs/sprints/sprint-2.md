@@ -5,13 +5,13 @@
 **Goal:** a roommate can sign up, create or join a household, and use chores and money against a real database on a
 public URL, with every gate in the pipeline green.
 
-| Item | PRD / rubric | Owner | Branch | Status (2026-12-13) |
+| Item | PRD / rubric | Owner | Branch | Status (2026-12-16) |
 | --- | --- | --- | --- | --- |
 | Households, invites, roles, 2–8 members (TDD) | US1 | Ruoyu (+ Claude) | `claude/gallant-goodall-87se9o` | ✅ 20 red→green pairs this sprint |
 | Fairness report wired to the DB + admin page | US8 | Qingyu (domain, PR #1) + Ruoyu (service, page) | PR #1 | ✅ merged |
 | PostgreSQL + Prisma + Auth.js, all pages | — | Ruoyu (+ Claude) | `feature/persistence-auth` (worktree, merged `--no-ff`) | ✅ |
-| CI/CD, security gates, hooks, sub-agents, `/ship-pr` | — | Ruoyu (+ Claude) | `feature/ci-cd` (worktree, merged `--no-ff`) | ✅ in repo; needs secrets to run deploys |
-| Vercel + Neon production deploy | — | _owner?_ | — | ⏳ `docs/deploy.md` |
+| CI/CD, security gates, hooks, sub-agents, `/ship-pr` | — | Ruoyu (+ Claude) | `feature/ci-cd` (worktree, merged `--no-ff`) | ✅ all jobs green on `main` |
+| Vercel + Neon production deploy | #12 | Ruoyu (+ Claude) | `chore/vercel-build` (#25) | ✅ https://nestmates.vercel.app |
 | ≥ 2 PRs with writer/reviewer + C.L.E.A.R. | — | both | #13, #15 (Ruoyu → Qingyu); #17, #18, #20 (Qingyu → Ruoyu); #23 | ✅ |
 | Blog post, video, reflections | — | both | — | ⏳ blog and Qingyu's reflection written; video footage recorded; narration + Ruoyu's reflection left |
 
