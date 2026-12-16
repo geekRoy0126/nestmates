@@ -59,4 +59,4 @@ A per-IP rate limit to complement the per-email one, a nonce or SRI-based CSP, e
 receipt-to-expense assistant on the Claude Agent SDK.
 
 ---
-_AI use: drafted with Claude Code from the project history (commits, PRs, reviews) at my request._
+_Drafted with AI assistance._
