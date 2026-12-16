@@ -8,7 +8,7 @@ Where each P3 requirement is shown in this repo, and what still needs a person. 
 | Requirement | Evidence | Status |
 | --- | --- | --- |
 | CLAUDE.md with @imports, evolving | `CLAUDE.md` (v3 imports `docs/PRD.md`, `architecture.md`, `security.md`, `definition-of-done.md`, `AGENTS.md`); history: `git log --follow CLAUDE.md` | ✅ |
-| Auto-memory for persistent project context | — (not shown in the repo yet). In a local Claude Code session: `/memory` → open the project memory, screenshot it, and add the file to `docs/claude-code/` | ⏳ needs a local session (the cloud sessions used here keep no repo memory) |
+| Auto-memory for persistent project context | [docs/claude-code/auto-memory.md](auto-memory.md): one session saves four project facts, a new session recalls them without reading the repo (Qingyu, 2026-12-15, first run; memory files included) | ✅ |
 | ≥ 2 skills, v1 → v2 iteration, usage | `/tdd-story` v1 → v2.3 (`.claude/skills/tdd-story/CHANGELOG.md`, `versions/`, runs in `docs/hw5/logs/`, used again for US1 this sprint); `/ship-pr` v1, first real run opened PR #23 (gates → two sub-agent reviews → PR with AI disclosure) | ✅ |
 | ≥ 2 hooks incl. Pre/PostToolUse + quality gate | `.claude/settings.json`; PreToolUse `protect-files`, `tdd-commit-guard`; PostToolUse `format-on-edit`; Stop `quality-gate`; tests `node .claude/hooks/test-hooks.mjs` (13/13); real blocks and the v2/v3 fixes in `docs/claude-code/hooks.md` | ✅ |
 | ≥ 1 MCP server in `.mcp.json` | Playwright MCP (`.mcp.json`, `docs/hw5/mcp-setup.md`, `docs/hw5/mcp-demo/`) | ✅ |
