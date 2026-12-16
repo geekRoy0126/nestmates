@@ -4,8 +4,6 @@
 
 **Fair chores and clear bills for shared apartments.** CS6983 Project 3 — Ruoyu Wang & Qingyu Cheng.
 
-> Live app: _add the Vercel production URL here after the first deploy (see [docs/deploy.md](docs/deploy.md))_
-
 Roommates split two things all year: chores and bills. Chores live on a whiteboard, so one person quietly does most of
 the work; bills are paid by whoever had a card out, and paying back turns into a chain of small transfers. Nestmates
 rotates chores by **effort points**, splits bills **to the cent**, explains **why** every balance is what it is, and
