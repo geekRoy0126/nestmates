@@ -1,6 +1,6 @@
 # Nestmates
 
-**Live:** https://nestmates.vercel.app
+**Live:** https://nestmates.vercel.app · **Blog post:** [Fair chores, clear bills: building Nestmates with Claude Code](https://medium.com/@cheng.qin/fair-chores-clear-bills-building-nestmates-with-claude-code-9ec6264b460a) (Medium)
 
 **Fair chores and clear bills for shared apartments.** CS6983 Project 3 — Ruoyu Wang & Qingyu Cheng.
 
